@@ -1,6 +1,8 @@
 # BT-absvol-rgbLight
 
-修复小米 Note 3（`SERIAL01`）通过蓝牙向 RGB 音箱/灯带播放音乐时，灯光熄灭而不进入音乐律动的问题。
+排查小米 Note 3（`SERIAL01`）通过蓝牙向 RGB 音箱/灯带播放音乐时，灯光熄灭而不进入音乐律动的问题。
+
+> **当前结论**：根因已定位在 AVRCP 播放状态判定。v1.0.1 的二进制补丁**无效且有害**，会导致蓝牙无限重启，已回滚。手机蓝牙现已恢复稳定，原灯光问题仍待安全的修复方案（源码重编译或经验证的运行时 Hook）。
 
 ## 问题与根因
 
@@ -28,12 +30,14 @@
 │       └── 20261214-085058/      修复前完整蓝牙备份（含 sha256sums.txt / MANIFEST.md）
 ├── modules/
 │   └── v1.0.0/
-│       ├── work/                 原始/ patched vdex 与 odex，便于审计
-│       └── sha256.txt            补丁文件校验值
+│       ├── work/                 原始 vdex 与失效补丁（BROKEN），仅作审计
+│       ├── DO_NOT_USE.md         失效补丁警告
+│       ├── MANIFEST.md           修复包状态与失败原因
+│       └── sha256.txt            文件校验值
 └── scripts/
     ├── backup_bluetooth.sh       一键备份手机蓝牙（需 root，电脑侧运行）
     ├── backup_bluetooth.bat      Windows 双击启动器
-    ├── apply_fix.sh              手机端应用补丁（需 root）
+    ├── apply_fix.sh              已硬禁用：失效补丁禁止应用
     ├── rollback.sh               手机端回滚（需 root）
     └── verify_fix.sh             只读验证
 ```
@@ -51,12 +55,11 @@
 
 ## 当前状态
 
-- `v1.0.1`：修复已通过方式 2（直接替换重编译字节码）应用到 `SERIAL01`，手机已重启。
-- 重启后校验：`Bluetooth.vdex` SHA-256 为 patched 值，蓝牙服务正常（enabled=true / state=ON）。
-- 播放验证：MediaSession 进入 `state=3(PLAYING)` 时，`Avrcp_ext` 输出 `isPlaying = true`、`newPlayStatus:1`；停止播放后回到 `isPlaying = false`、`newPlayStatus:2`。
-- 仍需用户在物理音箱上最终确认播放中灯光进入律动、停止后恢复默认。
-- 修复前完整备份与校验清单：`backup/SERIAL01/20261214-085058/`。
-- 回滚：执行 `scripts/rollback.sh` 或按 `docs/RESTORE_GUIDE.md` 恢复。
+- `v1.0.3`：已回滚到原始 `Bluetooth.vdex`（SHA-256 `95fdc6f9…dd2`），手机重启后蓝牙 `enabled=true / state=ON`，`Bluetooth crashed 0 times`，连续观察无重启循环。
+- `v1.0.1` 的 8 字节补丁在 JIT 编译时触发 ART `SIGSEGV`，`tombstone` 栈顶为 `art::HInstructionBuilder::LoadNullCheckedLocal`，映射文件 `/system/app/Bluetooth/oat/arm64/Bluetooth.vdex`；系统是 `Disabled due to CRASH` / `Enabled due to RESTARTED` 每 3 秒循环。
+- 之前的播放状态日志（`isPlaying = true` / `newPlayStatus:1`）发生在崩溃前的解释器路径，**不能证明补丁安全或灯光问题已解决**。
+- 修复前完整备份仍保留：`backup/SERIAL01/20261214-085058/`。
+- 如设备仍处于失效补丁状态：执行 `scripts/rollback.sh`，或按 `docs/RESTORE_GUIDE.md` 恢复。
 
 ## 本地备份（不纳入版本控制）
 
@@ -74,26 +77,25 @@ bash scripts/backup_bluetooth.sh SERIAL01 ./backup
 
 Windows 用户可直接双击 `scripts/backup_bluetooth.bat`。脚本会采集蓝牙系统文件、配对数据、设置与诊断信息，校验归档完整性并生成 `sha256sums.txt` / `MANIFEST.md`。详细说明见 `docs/BACKUP_GUIDE.md`，恢复步骤见 `docs/RESTORE_GUIDE.md`。
 
-## 两种修复方式
+## 失效的修复尝试（禁止复用）
 
-### 方式 1：Magisk 模块覆盖（备选）
+### Magisk 模块
 
-已生成：`modules/v1.0.0/bluetooth-avrcp-playstate-fix-v1.0.0-magisk.zip`。模块仅覆盖 `Bluetooth.vdex`，可通过 Magisk 安装，异常时禁用/删除模块即可回滚。
+`modules/v1.0.0/bluetooth-avrcp-playstate-fix-v1.0.0-magisk-DO-NOT-USE.zip` 基于失效补丁生成，**禁止刷入**。
 
-### 方式 2：直接替换重编译后的字节码（优先）
+### 直接替换字节码
 
-`patches/v1.0.0/avrcp_light_fix.patch` 为源码级补丁；当前环境缺少完整 Bluetooth 应用源码与构建工具链，且设备上导出的 dex 为 cdex，无法直接重打包成 APK。因此按方式 2 的思路，直接替换已验证可解析的 patched `Bluetooth.vdex`（最小 8 字节改动），由 `scripts/apply_fix.sh` 完成哈希校验、写回、自动回滚保护和重启提示。
+`patches/v1.0.0/avrcp_light_fix.patch` 是源码级说明补丁；本环境无完整 Bluetooth 源码与构建工具链，导出的 dex 又是 cdex，无法可靠重打包 APK。v1.0.1 采用 8 字节手动改动，虽能通过 `oatdump` 静态解析，但 JIT 运行时崩溃。
 
-执行命令：
+- `scripts/apply_fix.sh` 已加入硬禁用保护，执行会直接报错退出。
+- `scripts/verify_fix.sh` 检测到失效哈希会输出 `state=BROKEN_PATCH_DO_NOT_USE`。
+- 失效文件与原因见 `modules/v1.0.0/DO_NOT_USE.md` 和 `modules/v1.0.0/MANIFEST.md`。
 
-```bash
-MSYS_NO_PATHCONV=1 adb -s SERIAL01 push modules/v1.0.0/work/Bluetooth.vdex.patched /data/local/tmp/Bluetooth.vdex.patched
-MSYS_NO_PATHCONV=1 adb -s SERIAL01 push scripts/apply_fix.sh /data/local/tmp/apply_fix.sh
-MSYS_NO_PATHCONV=1 adb -s SERIAL01 shell 'su -c "sh /data/local/tmp/apply_fix.sh"'
-MSYS_NO_PATHCONV=1 adb -s SERIAL01 reboot
-```
+### 后续可行方向
 
-按 `docs/VERIFICATION.md` 验证播放状态与灯光；异常时按 `docs/RESTORE_GUIDE.md` 回滚，或执行 `scripts/rollback.sh`。
+1. 取得与 `PKQ1.181007.001` 匹配的 Bluetooth 应用源码，应用 `patches/v1.0.0/avrcp_light_fix.patch` 后完整编译并签名，再整包替换。
+2. 使用 LSPosed/Frida 在运行时 Hook `Avrcp_ext.updateCurrentMediaState()`，不改动 vdex；需先确认设备已具备对应框架。
+3. 在真机上对任何新补丁做**至少 10 分钟 JIT 压力测试**（反复播放/停止、切换应用），确认无 tombstone 后再考虑保留。
 
 ## 版本管理
 

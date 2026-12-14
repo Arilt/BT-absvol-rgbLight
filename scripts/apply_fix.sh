@@ -1,6 +1,9 @@
 #!/system/bin/sh
-# 在手机上以 root 执行：sh /data/local/tmp/apply_fix.sh
-# 前置：已把 modules/v1.0.0/work/Bluetooth.vdex.patched 推送到 /data/local/tmp/Bluetooth.vdex.patched
+# 已禁用：v1.0.0 的 8 字节二进制补丁会导致 ART JIT 编译时 SIGSEGV，
+# 造成 com.android.bluetooth 无限 CRASH 重启。保留脚本仅作审计，禁止执行。
+echo "ERROR: v1.0.0 binary patch is INVALID (ART JIT SIGSEGV / Bluetooth crash loop)." >&2
+echo "See modules/v1.0.0/DO_NOT_USE.md. Use scripts/rollback.sh if already applied." >&2
+exit 1
 set -e
 
 TARGET=/system/app/Bluetooth/oat/arm64/Bluetooth.vdex

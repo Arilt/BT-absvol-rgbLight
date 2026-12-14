@@ -1,5 +1,23 @@
 # CHANGELOG
 
+## v1.0.3 — 2026-12-14（回滚失效补丁，恢复蓝牙）
+
+### Fixed
+
+- 用户反馈开启蓝牙后无限重启。定位为 v1.0.1 应用的 8 字节 vdex 补丁导致 ART JIT 线程 `SIGSEGV`（栈顶 `HInstructionBuilder::LoadNullCheckedLocal`），`com.android.bluetooth` 每 3 秒 CRASH/RESTART。
+- 已执行 `scripts/rollback.sh` 恢复原始 `Bluetooth.vdex`（SHA-256 `95fdc6f9…dd2`），重启后蓝牙 `enabled=true`、`state=ON`、`Bluetooth crashed 0 times`，连续观察无循环。
+
+### Changed
+
+- `scripts/apply_fix.sh` 加入硬禁用保护，执行即报错退出；`scripts/verify_fix.sh` 检测到失效哈希输出 `state=BROKEN_PATCH_DO_NOT_USE`。
+- 失效补丁与 Magisk 模块重命名为 `*.BROKEN` / `*-DO-NOT-USE.zip`，新增 `modules/v1.0.0/DO_NOT_USE.md`。
+- `README.md`、`docs/ROOT_CAUSE_ANALYSIS.md`、`docs/VERIFICATION.md`、`modules/v1.0.0/MANIFEST.md` 更新为回滚状态，并说明 `oatdump` 静态解析通过不等于 JIT 安全。
+- `modules/v1.0.0/sha256.txt` 按新文件名重新生成。
+
+### Notes
+
+- 原灯光律动根因分析仍有效；但 v1.0.1 的播放状态日志不能作为修复成功证据。后续仅考虑源码完整编译或运行时 Hook，并要求真机 JIT 压力测试。
+
 ## v1.0.2 — 2026-12-14（备份安全与一键备份）
 
 ### Added

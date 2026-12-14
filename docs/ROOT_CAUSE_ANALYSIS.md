@@ -62,11 +62,13 @@ isPlaying = (mA2dpState == STATE_PLAYING /*10*/)
 
 补偿分支 `processRegisterNotification()` 中的 `force set currPlayState = PLAYSTATUS_PLAYING` 同样依赖 `isMusicActive()` 且要求 A2DP 状态不在 PLAYING，无法稳定覆盖该窗口。
 
-## 修复策略
+## 修复策略（理论）
 
-以 MediaSession 播放状态为准：当 `getBluetoothPlayState() == PLAYING` 时直接置 `isPlaying = true`，不再被 `mA2dpState` 否决；保留原有“A2DP 正在播放 + 音乐活跃”的兜底分支用于车机场景。
+以 MediaSession 播放状态为准：当 `getBluetoothPlayState() == PLAYING` 时直接置 `isPlaying = true`，不再被 `mA2dpState` 否决；保留原有“A2DP 正在播放 + 音乐活跃”的兜底分支用于车机场景。源码补丁见 `patches/v1.0.0/avrcp_light_fix.patch`。
 
-二进制层面最小改动（vdex 偏移 `0x18BE1E`，8 字节）：
+## 二进制补丁实验失败（v1.0.1）
+
+由于缺少完整源码与构建工具链，曾尝试在 vdex 偏移 `0x18BE1E` 做 8 字节改动：
 
 ```text
 原：e3 19 d4 00 33 a9 05 00
@@ -80,4 +82,31 @@ isPlaying = (mA2dpState == STATE_PLAYING /*10*/)
     nop
 ```
 
-效果：进入 `playState == PLAYING` 分支后直接认定播放中，跳到 `move v0, v9`。验证方式见 `VERIFICATION.md`。
+`oatdump` 静态解析显示新字节码为 `const/4 v9,#1` → `goto +3` → `nop` → `nop`，看似可解析，但**该改动是错误的**：跳转目标落在原 else 分支的 `iget-quick` 上，刚写入的 `v9=1` 随即被 `mA2dpState` 覆盖，且寄存器定义/类型在 JIT 优化路径中不一致。
+
+### 实际崩溃证据
+
+```text
+pid: ..., tid: ..., name: Jit thread pool  >>> com.android.bluetooth <<<
+signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0
+Cause: null pointer dereference
+#00 art::HInstructionBuilder::LoadNullCheckedLocal
+#01 art::HInstructionBuilder::BuildInvoke
+...
+mapping: /system/app/Bluetooth/oat/arm64/Bluetooth.vdex
+```
+
+`dumpsys bluetooth_manager` 的 Enable log 显示：
+
+```text
+Disabled due to CRASH by android
+Enabled  due to RESTARTED by android
+```
+
+间隔约 3 秒循环。
+
+### 结论
+
+- 静态 `oatdump` 通过 ≠ JIT 编译安全；必须通过真机长时间 JIT 压力测试。
+- v1.0.1 的播放状态日志来自崩溃前的解释器执行，不能作为修复成功证据。
+- 已回滚原始 vdex，蓝牙稳定。后续只考虑源码完整编译或运行时 Hook，不再使用手工二进制补丁。

@@ -7,9 +7,10 @@ PATCH_SHA=660bef72aacd8c4316466b0e4d10c25b78fef358cc845fab2dbc070a7d2169a7
 cur=$(sha256sum "$TARGET" 2>/dev/null | awk '{print $1}')
 echo "vdex_sha256=$cur"
 if [ "$cur" = "$PATCH_SHA" ]; then
-  echo "state=PATCHED"
+  echo "state=BROKEN_PATCH_DO_NOT_USE"
+  echo "WARNING: this vdex causes ART JIT SIGSEGV and Bluetooth crash loop; run scripts/rollback.sh."
 elif [ "$cur" = "$ORIG_SHA" ]; then
-  echo "state=ORIGINAL"
+  echo "state=ORIGINAL_SAFE"
 else
   echo "state=UNKNOWN"
 fi
