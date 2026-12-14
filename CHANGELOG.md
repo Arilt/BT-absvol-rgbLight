@@ -1,5 +1,18 @@
 # CHANGELOG
 
+## v1.4.2 — 2026-12-14（发布流程整理）
+
+### Added
+
+- `scripts/release/publish_repo.py`：从源仓库克隆并整理历史与提交身份，剔除失效的原厂二进制，
+  整理为 `main` 并追加 `.github/workflows/leak-guard.yml`，最后对工作树、历史与提交信息做残留扫描，未通过以非 0 退出。
+- `docs/PUBLISH_GUIDE.md`：发布流程、门禁、许可与检查清单。
+- 发布仓库自带 `leak-guard` CI：每次 push/PR 扫描全部历史与提交信息中的设备标识和个人路径。
+
+### Notes
+
+- 发布仓库由 `publish_repo.py --out <目录>` 生成，源仓库仍保留真实调试证据、永不添加 remote。
+
 ## v1.4.1 — 2026-12-14（离线备份包与离线重建）
 
 ### Added

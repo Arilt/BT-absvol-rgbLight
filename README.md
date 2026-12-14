@@ -55,6 +55,7 @@
 │   ├── HOOK_VERIFICATION.md      运行时 Hook 只读验证报告与实证证据
 │   ├── BACKUP_GUIDE.md           一键备份脚本使用说明（本地敏感数据）
 │   ├── RESTORE_GUIDE.md          恢复/回滚指南
+│   ├── PUBLISH_GUIDE.md          v1.4.2 GitHub 发布指南（门禁、检查清单）
 │   └── VERIFICATION.md           修复后验证清单
 ├── assets/
 │   └── audio/
@@ -69,7 +70,9 @@
 │   ├── build_xposed_module.py    无 Gradle 构建 LSPosed APK（aapt2/javac/d8/zipalign/apksigner）
 │   ├── backup_bundle.py          v1.4.1 打自包含离线备份包（原厂库 + 源码快照 + 签名密钥 + 校验清单）
 │   ├── rebuild_offline.py        v1.4.1 由备份包离线重建两个产物（不需要手机/网络）
-│   └── persist_ctl.py            backup / build / install / uninstall / status
+│   ├── persist_ctl.py            backup / build / install / uninstall / status
+├── scripts/release/
+│   └── publish_repo.py           v1.4.2 生成发布仓库（校验 + CI 门禁）
 ├── build/                        构建产物（已忽略，可由 scripts/persist 重建）
 ├── scripts/audio/
 │   ├── apply_volume_curve.sh     临时应用（bind mount，重启失效）
@@ -188,3 +191,4 @@ Windows 用户可直接双击 `scripts/backup_bluetooth.bat`。脚本会采集�
 - 每次修改需更新 `CHANGELOG.md` 与 `VERSION`。
 - 所有备份均带 SHA-256 清单；修复脚本写回前后均校验哈希。
 - `backup/` 只在本地留存且被 Git 忽略；如需版本化，只允许提交整理后的说明文档，不得提交 tar 包、settings、getprop 或 dumps 文件。
+- 发布到 GitHub 只推送 `publish_repo.py` 生成的发布仓库，**源仓库不得添加 remote**；流程与检查清单见 `docs/PUBLISH_GUIDE.md`。

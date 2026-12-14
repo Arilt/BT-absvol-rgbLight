@@ -64,7 +64,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Scan tree and history for device identifiers / personal paths
+      - name: Scan tree, history and commit messages
         run: |
           set -euo pipefail
           # 检测模式按片段拼接，避免模式文本被自身扫描命中
@@ -72,10 +72,14 @@ jobs:
           PAT="${PAT}|d69a""6aec"
           PAT="${PAT}"'|Users[/\\\\]+Arilt'
           PAT="${PAT}|Github""-Push"
-          PAT="${PAT}|example.com"
+          PAT="${PAT}|fox""mail"
           PAT="${PAT}|2026-""12-14-02-19-14"
-          hits="$(git grep -I -n -i -E "$PAT" $(git rev-list --all) 2>/dev/null \\
-            | grep -v -i 'AA:BB:CC:DD:EE:FF' || true)"
+          hits="$(
+            { git grep -I -n -i -E "$PAT" $(git rev-list --all) 2>/dev/null || true
+              git log --all --format=%B
+            } | grep -v -i 'AA:BB:CC:DD:EE:FF' \\
+              | grep -E -i "$PAT" || true
+          )"
           if [ -n "$hits" ]; then
             echo "$hits"
             echo "::error::leak guard: sensitive pattern found"
