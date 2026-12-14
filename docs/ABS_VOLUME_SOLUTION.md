@@ -77,22 +77,26 @@
     只解决 native 侧，Java 侧仍需 A。改系统库有风险，需备份 + 可回滚。
   - **C. 脚本按需开启**：不持久，但零改动，随时 `python scripts/frida/native_absvol_patch.py`。
 
-## 7. 复现命令
+## 7. 使用方式（脚本按需开启）
+
+脚本会自己拉起设备上的 `frida-server` 并建立端口转发，无需手动准备。
 
 ```bash
-# 1) 确保 frida-server 在设备上运行
-adb -s SERIAL01 shell 'su -c "setsid /data/local/tmp/frida-server -l 0.0.0.0:27042 </dev/null >/dev/null 2>&1 &"'
-adb -s SERIAL01 forward tcp:27042 tcp:27042
+# 常驻模式：一直生效，Ctrl+C 退出即失效
+python scripts/frida/native_absvol_patch.py
 
-# 2) 应用（播放中效果最明显），--hold 为保持秒数
+# 限时模式：保持 60 秒后自动收尾（收尾时会把 Java 判定一并还原）
 python scripts/frida/native_absvol_patch.py --hold 60
 
-# 3) 复位 Java 侧判定（或直接重启蓝牙）
+# 手动复位（等价于重启蓝牙）
 python scripts/frida/native_absvol_patch.py --revert
 ```
 
-调音量验证：`adb -s SERIAL01 shell 'media volume --stream 3 --set 8'` 等，
-观察 `logcat | grep -E "setVolumeNative|volumeChangeRequestFromNative"`。
+常驻期间每 1.5 秒复查一次 Java 判定：蓝牙断连重连、SDP 重新协商把 `features` 写回 1 之后
+会**自动重新生效**，不必重跑脚本。
+
+> 退出时会自动 `--revert`：否则 AudioService 以为走了 AVRCP、不再衰减 PCM，
+> 而 native hook 已随断开消失，音量命令会被丢弃（表现为音量键失效、一直最大声）。
 
 ## 8. 相关脚本
 
