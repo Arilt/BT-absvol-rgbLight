@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.sh text eol=lf
+*.tar.gz binary
+*.apk binary
+*.odex binary
+*.vdex binary
+*.so binary
