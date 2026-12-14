@@ -1,5 +1,22 @@
 # CHANGELOG
 
+## v1.4.1 — 2026-12-14（离线备份包与离线重建）
+
+### Added
+
+- `scripts/persist/backup_bundle.py`：把离线重建所需的全部材料打成自包含 zip
+  （`backup/bt-absvol-persist-backup-v<版本>-<时间戳>.zip` + `.sha256`）：原厂 `libbluetooth_qti.so`、
+  `repo/` 源码快照、`signing/btabsvol.p12`、LSPosed 配置库快照、`BACKUP_INFO.json`、`SHA256SUMS`、`README.txt`；
+  支持有设备（自动刷新快照）/ `--from-local`（无设备）/ `--no-lsposed` / `--no-source` / `--no-signing-key`。
+- `scripts/persist/rebuild_offline.py`：由备份包离线重建两个产物（不需要手机、网络），
+  校验链：整包 sidecar → 包内 `SHA256SUMS` → 原厂库三方一致 → 补丁库 → Magisk zip 哈希；APK 用包内密钥同签名。
+  支持 `--bundle <zip>` 与 `--from-dir <解压目录>`（后者可完全脱离原仓库）。
+- `docs/PERSISTENCE_SOLUTION.md` 第 7.1 节：备份包结构、离线重建用法与实测记录。
+
+### Changed
+
+- 版本号 1.4.0 → 1.4.1，重建 `bt-absvol-persist-magisk-v1.4.1.zip`（sha256 `b1b8fa6c…e781a`，可复现）。
+
 ## v1.4.0 — 2026-12-14（持久化：Magisk 原生补丁 + LSPosed Java Hook，重启自动生效）
 
 ### Added

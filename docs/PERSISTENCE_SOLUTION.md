@@ -201,6 +201,56 @@ AudioService: mAvrcpAbsVolSupported=false
 - `persist_ctl.py status` —— 只读体检。
 - `persist_ctl.py build [--toolchain …]` —— 重建两个产物。
 
+### 7.1 离线备份包与离线重建（v1.4.1）
+
+`persist_ctl.py backup` 只是"快照到本地目录"；要**拿去另一台机器离线重建**，用 `scripts/persist/backup_bundle.py` 打成一个自包含 zip：
+
+```bash
+python scripts/persist/backup_bundle.py                 # 有设备：刷新快照后打包
+python scripts/persist/backup_bundle.py --from-local    # 无设备：只用 backup/persist/ 现有快照打包
+# 可选开关：--no-lsposed（不带其它模块名的配置库快照）/ --no-source（不带源码快照）/ --no-signing-key
+```
+
+产物：`backup/bt-absvol-persist-backup-v<版本>-<时间戳>.zip` + 同名 `.zip.sha256`（整包 SHA-256）。
+
+| 包内路径 | 内容 | 用途 |
+| --- | --- | --- |
+| `backup/persist/libbluetooth_qti.stock.so` (+`.sha256`/`manifest.json`) | 原厂系统库、备份时设备属性 | 重建的唯一二进制输入 |
+| `repo/` | `VERSION`、`magisk/`、`xposed/`、`scripts/persist/{build_magisk_module,build_xposed_module,rebuild_offline,persist_ctl}.py`、`docs/` | 脱离原仓库也能构建 |
+| `signing/btabsvol.p12` | APK 签名密钥（alias `btabsvol`，口令 `android`） | 重建 APK 与设备已装同签名，可直接覆盖安装 |
+| `backup/persist/lsposed_db/` | LSPosed 配置库快照（`modules_config.db`、`rows.json`） | 还原/对照用；重建不需要 |
+| `BACKUP_INFO.json` | 版本、git commit、补丁参数、原厂/补丁/zip 哈希、设备属性、文件清单 | 机器可读的校验基准 |
+| `SHA256SUMS`、`README.txt` | 包内全部文件校验和；校验/重建/装回/还原步骤 | 自解释 |
+
+离线重建脚本 `scripts/persist/rebuild_offline.py`（不需要手机、不需要网络）：
+
+```bash
+# 方式 A：直接对备份包（解压到 <out>/_offline_bundle，校验后构建）
+python scripts/persist/rebuild_offline.py backup/bt-absvol-persist-backup-*.zip \
+    --toolchain <工具链根目录> --out out
+# 方式 B：已解压目录（可用解压出来的 repo/ 内脚本直接跑，完全脱离原仓库）
+python <解压目录>/repo/scripts/persist/rebuild_offline.py --from-dir <解压目录> \
+    --toolchain <工具链根目录> --out <解压目录>/out
+```
+
+校验链（任一步失败即非零退出）：
+
+1. 整包：同目录 `.zip.sha256`（缺失时提示后跳过）
+2. 包内：`SHA256SUMS` 逐文件（含 `BACKUP_INFO.json` 自身）
+3. 原厂库：`SHA256SUMS` → `BACKUP_INFO.target.stock_sha256` → 脚本内置 `a45482b7…fb07cb` 三方一致
+4. 构建内建：5 处指令编码 + `patch` 偏移 + 补丁库 `54dd6fd3…2b16`
+5. 产物：Magisk zip 与实际记录 `magisk_zip_sha256` 一致（zip 完全可复现，构建两次字节一致）
+6. APK：zip 结构自检（`AndroidManifest.xml`/`classes.dex`/`assets/xposed_init`/`resources.arsc`）；
+   因 zip 时间戳每次不同，APK 哈希不固定，以签名证书一致为准（`b3d36f60…f8330`）
+
+实测（2026-12-14 19:36，Windows）：
+
+- 设备模式打出 `bt-absvol-persist-backup-v1.4.1-20261214-193612.zip`（1,898,153 B，24 项），自检通过。
+- 方式 A / B 均重建成功：Magisk zip `b1b8fa6c…e781a` 与 `BACKUP_INFO` 记录一致；APK 签名证书与仓库 `build/` 产物相同。
+- 负面：篡改 `repo/VERSION` 一个字节 → `SHA256SUMS` 报错退出；篡改整包一个字节 → 整包校验报错退出（退出码 1）。
+
+注意：`backup/` 被 `.gitignore` 忽略，备份包只留本地；包内含签名密钥与 LSPosed 配置库快照，勿公开分享。
+
 ## 8. 边界与风险
 
 - **仅 64 位库**：`/system/lib64/libbluetooth_qti.so` 已打补丁；32 位的 `/system/lib/libbluetooth_qti.so` 未动。本机蓝牙进程（`com.android.bluetooth`）为 64 位、加载的是 lib64，实测加载生效；若将来 ROM 以 32 位跑蓝牙需另行处理。
@@ -224,4 +274,8 @@ python scripts/persist/persist_ctl.py install --reboot
 
 # 重建产物
 python scripts/persist/persist_ctl.py build --toolchain <工具链根目录>
+
+# 打离线备份包（单文件，可带走）并离线重建
+python scripts/persist/backup_bundle.py
+python scripts/persist/rebuild_offline.py backup/bt-absvol-persist-backup-*.zip --toolchain <工具链根目录> --out out
 ```

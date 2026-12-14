@@ -16,6 +16,7 @@
   · 备份文件放在 backup/persist/（已被 .gitignore 忽略，仅保留本地）。
   · 卸载不依赖备份：原厂库根本没有被改动（Magisk 只做挂载覆盖），删模块即还原；
     LSPosed 配置库只删除本模块的 3 行记录，不整体回滚（避免覆盖你后来装的其他模块）。
+  · 需要"单文件可带走的离线备份包"及离线重建，用同目录的 backup_bundle.py / rebuild_offline.py。
 """
 from __future__ import annotations
 

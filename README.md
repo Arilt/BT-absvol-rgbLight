@@ -18,6 +18,10 @@
 > `io.github.arlilt.btabsvol` 在蓝牙进程里 hook `Avrcp_ext` 强开绝对音量并每秒自愈。
 > 重启、蓝牙进程重启、断连重连后均自动生效，`setVolumeNative` 恒返回 `true`、音箱回传音量；
 > 卸载两个模块并重启即完全还原（已实测）。日常无需再跑 Frida 脚本。
+>
+> **v1.4.1（离线备份包 + 离线重建）**：`scripts/persist/backup_bundle.py` 把原厂库、源码快照、签名密钥、
+> 校验清单和说明打成一个自包含 zip；`scripts/persist/rebuild_offline.py` 可脱离手机与网络重建两个产物
+> （校验链：整包 → 包内 → 原厂库 → 补丁库 → Magisk zip 哈希；APK 以同签名密钥为准）。详见 `docs/PERSISTENCE_SOLUTION.md` 第 7.1 节。
 
 ## 问题与根因
 
@@ -62,6 +66,8 @@
 ├── scripts/persist/
 │   ├── build_magisk_module.py    由原厂库生成 b.ne→NOP 补丁并打 Magisk 模块 zip
 │   ├── build_xposed_module.py    无 Gradle 构建 LSPosed APK（aapt2/javac/d8/zipalign/apksigner）
+│   ├── backup_bundle.py          v1.4.1 打自包含离线备份包（原厂库 + 源码快照 + 签名密钥 + 校验清单）
+│   ├── rebuild_offline.py        v1.4.1 由备份包离线重建两个产物（不需要手机/网络）
 │   └── persist_ctl.py            backup / build / install / uninstall / status
 ├── build/                        构建产物（已忽略，可由 scripts/persist 重建）
 ├── scripts/audio/
@@ -130,7 +136,13 @@
 python scripts/persist/persist_ctl.py status            # 只读体检
 python scripts/persist/persist_ctl.py uninstall --reboot # 一键卸载还原并重启
 python scripts/persist/persist_ctl.py install --reboot   # 重新安装并重启
+
+# v1.4.1 离线备份包（单文件可带走）与离线重建
+python scripts/persist/backup_bundle.py                  # 有设备：刷新快照后打包到 backup/
+python scripts/persist/rebuild_offline.py <备份包.zip> --toolchain <工具链根目录> --out out
 ```
+
+- 备份包 `backup/bt-absvol-persist-backup-v<版本>-<时间戳>.zip`（+`.sha256`）内含原厂库、`repo/` 源码快照、签名密钥、LSPosed 配置库快照（可用 `--no-lsposed`/`--no-signing-key`/`--no-source` 剔除）、`BACKUP_INFO.json`、`SHA256SUMS`、`README.txt`；解压后仅凭 `repo/scripts/persist/rebuild_offline.py --from-dir <目录>` 即可离线重建（校验原厂库/补丁库/Magisk zip 哈希，APK 用同签名密钥）。详见 `docs/PERSISTENCE_SOLUTION.md` 第 7.1 节。
 
 ## 本地备份（不纳入版本控制）
 
