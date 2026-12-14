@@ -1,5 +1,33 @@
 # CHANGELOG
 
+## v1.3.0 — 2026-12-14（打通 AVRCP 绝对音量：手机音量键直控音箱，灯常亮）
+
+### Added
+
+- 新增 `docs/ABS_VOLUME_SOLUTION.md`：完整定位过程（日志钩子抓栈 → 反汇编 → 掩码校验）、修复、验证、局限。
+- 新增 `scripts/frida/native_absvol_patch.py`：运行时应用（native 放行 + Java 强开 + 自动调音量验证），支持 `--revert`。
+- 新增 `scripts/frida/trap_absvol_log.py`、`trace_volume_senders.py`、`hfp_volume.py`、`find_peer_features.py`、`find_absvol_check.py`。
+
+### Fixed
+
+- **定位到 native 的拒绝点**（`libbluetooth_qti.so` 无符号，函数偏移 `0xfbc0c` `_ZL10set_volumehP10RawAddress`）：
+  ```asm
+  +fc1c4  ldrh  w9, [x8, #4]    ; rcb[i].peer_features
+  +fc1d0  mov   w10, #0x201
+  +fc1d4  bics  wzr, w10, w9
+  +fc1dc  b.ne  #Abs Vol not supported
+  ```
+  本机 `peer_features=75(0x4B)`，缺 bit9 → 判定不支持。
+- 运行时把 `[rcb+4]` 与上 `0x201`（75 → 587），`setVolumeNative()` 由恒 `false` 变为 `true`，
+  随即出现 `volumeChangeRequestFromNative`（音箱回传）。
+- **用户现场确认**：手机音量 8→12 时音箱音量随之变化，且律动灯正常工作。
+
+### Notes
+
+- 仅运行时生效（Frida 断开或蓝牙进程重启即恢复）；持久化方案见文档第 6 节。
+- 证伪 HFP `+VGS` 路线：打开 HFP 优先级并连上后，`setVolume()` 返回 true 但音箱无任何反应。
+- 测试期间临时改动的 HFP 优先级（`PRIORITY_OFF` → `ON`）已还原为原值。
+
 ## v1.2.2 — 2026-12-14（撤回曲线方案：用户反馈"音箱音量变最高"）
 
 ### Reverted
