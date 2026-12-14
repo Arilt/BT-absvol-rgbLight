@@ -136,11 +136,10 @@ git config user.name Arilt && git config user.email arlilt@users.noreply.github.
 
 ## 7. 许可、合规与免责
 
-- 源仓库目前**没有 LICENSE**。公开前请选定并放到仓库根：
-  - 推荐：代码（`scripts/`、`magisk/`、`xposed/`）用 MIT 或 Apache-2.0，文档（`docs/`、`README.md`）用 CC BY 4.0；想简单就整体 MIT。
+- **已采用整体 MIT**（v1.4.3）：`LICENSE` 放在仓库根，Copyright (c) 2026 Arilt，代码与文档一并覆盖；README 末尾已补充 7 条免责声明（仅供学习研究、风险自负、按原样提供不担保、禁用 v1.0.x 作废产物、OTA 前卸载等）。
 - 原厂 `libbluetooth_qti.so`、`Bluetooth.vdex` 等**不在仓库中**；Magisk 模块的补丁库由使用者本机原厂库本地生成（`build_magisk_module.py` 会先校验原厂库 sha256 再打补丁），仓库只分发脚本与 4 字节补丁规则。
 - 文档中出现的 AOSP / Qualcomm / MIUI 名称仅用于说明兼容性，仓库不包含其源码；`docs/SOURCE_RESEARCH.md` 的引用链接保持原样。
-- 建议在 README 末尾加一段免责声明：本项目为个人研究记录，修改系统蓝牙库与音频配置存在导致系统异常的风险，仅供学习参考，不提供任何担保；操作前请自行备份。
+- 免责声明位于 `README.md` 末尾「免责声明」一节，发布前请确认其未被删改。
 
 ## 8. 发布前检查清单
 
@@ -151,7 +150,7 @@ git config user.name Arilt && git config user.email arlilt@users.noreply.github.
 - [ ] `git log --format='%an <%ae>' | sort -u` 只有 noreply 邮箱
 - [ ] `git log --oneline -- modules/v1.0.0` 中不再出现 vdex/odex/zip（只剩说明与校验文本）
 - [ ] 发布仓库无 `backup/`、`signing/`、`build/`、`work/`、`.venv/`
-- [ ] LICENSE 已添加、README 免责声明已补充（见第 7 节）
+- [x] LICENSE 已添加、README 免责声明已补充（见第 7 节）
 - [ ] 先推送到 Private 仓库，三项检查通过后再转 Public
 - [ ] `leak-guard` 工作流为绿色；Secret scanning / Push protection 已开启
 
