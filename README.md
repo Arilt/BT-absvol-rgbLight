@@ -19,6 +19,7 @@
 ├── VERSION                       当前版本
 ├── docs/
 │   ├── ROOT_CAUSE_ANALYSIS.md    根因与修复策略
+│   ├── SOURCE_RESEARCH.md        Hook 环境评估与 Qualcomm/AOSP 源码检索结果
 │   ├── BACKUP_GUIDE.md           一键备份脚本使用说明（本地敏感数据）
 │   ├── RESTORE_GUIDE.md          恢复/回滚指南
 │   └── VERIFICATION.md           修复后验证清单
@@ -56,6 +57,7 @@
 ## 当前状态
 
 - `v1.0.3`：已回滚到原始 `Bluetooth.vdex`（SHA-256 `95fdc6f9…dd2`），手机重启后蓝牙 `enabled=true / state=ON`，`Bluetooth crashed 0 times`，连续观察无重启循环。
+- 已确认设备具备 LSPosed Hook 条件：Zygisk 开启、LSPosed v2.2.0 已注入、denylist 为空；管理器未安装但模块自带 `manager.apk`。详见 `docs/SOURCE_RESEARCH.md`。
 - `v1.0.1` 的 8 字节补丁在 JIT 编译时触发 ART `SIGSEGV`，`tombstone` 栈顶为 `art::HInstructionBuilder::LoadNullCheckedLocal`，映射文件 `/system/app/Bluetooth/oat/arm64/Bluetooth.vdex`；系统是 `Disabled due to CRASH` / `Enabled due to RESTARTED` 每 3 秒循环。
 - 之前的播放状态日志（`isPlaying = true` / `newPlayStatus:1`）发生在崩溃前的解释器路径，**不能证明补丁安全或灯光问题已解决**。
 - 修复前完整备份仍保留：`backup/SERIAL01/20261214-085058/`。
@@ -93,9 +95,10 @@ Windows 用户可直接双击 `scripts/backup_bluetooth.bat`。脚本会采集�
 
 ### 后续可行方向
 
-1. 取得与 `PKQ1.181007.001` 匹配的 Bluetooth 应用源码，应用 `patches/v1.0.0/avrcp_light_fix.patch` 后完整编译并签名，再整包替换。
-2. 使用 LSPosed/Frida 在运行时 Hook `Avrcp_ext.updateCurrentMediaState()`，不改动 vdex；需先确认设备已具备对应框架。
-3. 在真机上对任何新补丁做**至少 10 分钟 JIT 压力测试**（反复播放/停止、切换应用），确认无 tombstone 后再考虑保留。
+1. **优先：LSPosed 运行时 Hook。** 已确认设备可用；建议 Hook `AvrcpMessageHandler.handleMessage`，在媒体会话为 PLAYING 时把 `MSG_SET_A2DP_AUDIO_STATE(18)` 的 `msg.arg1` 修正为 `STATE_PLAYING(10)`，不改 vdex。详细步骤与源码依据见 `docs/SOURCE_RESEARCH.md`。
+2. Frida 方案可行但当前未安装 frida-server，需额外下载 arm64 server 并验证。
+3. 源码重编译方案：已找到 Android 9 pie 分支的 Qualcomm `Avrcp_ext.java`（aosp-caf-upstream 镜像），但本机是 MIUI 定制版，仍需完整源码与构建环境；详见 `docs/SOURCE_RESEARCH.md`。
+4. 任何新方案上线前必须做**至少 10 分钟真机压力测试**（反复播放/停止、切换应用），确认无 tombstone、蓝牙不重启。
 
 ## 版本管理
 

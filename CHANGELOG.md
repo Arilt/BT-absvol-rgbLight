@@ -1,5 +1,22 @@
 # CHANGELOG
 
+## v1.0.4 — 2026-12-14（Hook 环境评估与源码检索）
+
+### Added
+
+- 新增 `docs/SOURCE_RESEARCH.md`：记录 `SERIAL01` 的 Hook 可行性评估、Qualcomm/AOSP/蓝牙 SIG 源码与规范检索结果、建议的最小 Hook 方案。
+
+### Changed
+
+- 确认设备具备 LSPosed Hook 条件：Magisk 30.6、Zygisk 开启、LSPosed v2.2.0 已注入 `system_server`、denylist 为空、SELinux Enforcing、arm64；管理器未安装但模块自带 `manager.apk`。
+- 确认 Frida 未安装但设备可联网，技术上可行（未实测）。
+- 找到 Android 9 pie 分支 Qualcomm `Avrcp_ext.java` 镜像，其日志字符串与本机一致，并确认 `MSG_SET_A2DP_AUDIO_STATE = 18`、`mA2dpState = msg.arg1` 是最小 Hook 切入点。
+- `README.md` 更新后续修复路径，优先 LSPosed 运行时 Hook，不再使用 vdex 手工补丁。
+
+### Notes
+
+- 未找到 `PKQ1.181007.001` 对应的小米完整公开源码或 MIUI fork；开源实现仅作高可信参考，最终以本机运行时验证为准。
+
 ## v1.0.3 — 2026-12-14（回滚失效补丁，恢复蓝牙）
 
 ### Fixed
