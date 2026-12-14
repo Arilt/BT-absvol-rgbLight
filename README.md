@@ -35,6 +35,17 @@
     └── verify_fix.sh             只读验证
 ```
 
+## 修复前环境
+
+- 设备：`SERIAL01`（Mi Note 3 / jason）
+- Android：9（`PKQ1.181007.001`）
+- 蓝牙应用：`com.android.bluetooth`
+  - `versionCode=28`
+  - `versionName=9`
+  - `minSdk=28`，`targetSdk=28`
+- 相关原生库：`libbluetooth_jni.so`、`libbluetooth.so`、`libbluetooth_qti.so`、`libMiuiBluetooth.so`、`libbt-vendor.so` 等（完整清单见备份）
+- 原始 `Bluetooth.vdex` SHA-256：`95fdc6f918631fc28645e4a7755b07a2cb8745b3239f15d953db73354e1b0dd2`
+
 ## 当前状态
 
 - `v1.0.0`：已完成根因定位、源码级补丁、二进制最小补丁生成和修复前完整备份。

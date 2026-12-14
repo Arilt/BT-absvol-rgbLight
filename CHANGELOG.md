@@ -16,6 +16,7 @@
 ### Changed
 
 - 重写 `README.md`，补齐目录结构、当前状态、应用与回滚流程。
+- 补充修复前蓝牙版本信息：`com.android.bluetooth` versionCode=28 / versionName=9，Android 9（PKQ1.181007.001），及相关原生库与原始 vdex 哈希。
 
 ### Notes
 
