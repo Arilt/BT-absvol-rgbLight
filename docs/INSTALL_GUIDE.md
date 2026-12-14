@@ -32,12 +32,12 @@
 
 **A. 手里已有备份包**（`bt-absvol-persist-backup-v1.4.1-<时间戳>.zip` 与同名 `.zip.sha256`）
 
-先核对整包完整性（Git Bash）：
+先核对整包完整性（Git Bash，`<包>` 换成实际文件名）：
 
 ```bash
-sha256sum bt-absvol-persist-backup-v1.4.1-20261214-193808.zip
-# 应等于 .zip.sha256 文件里的值：
-# 226f23f8572068661ddfc9cf0075511a93043c3700a1541d82a68cd4e8d9bcc9
+sha256sum bt-absvol-persist-backup-v1.4.1-<时间戳>.zip
+cat bt-absvol-persist-backup-v1.4.1-<时间戳>.zip.sha256
+# 两行的 64 位十六进制必须完全一致（每次打包的时间戳与哈希都不同，以同目录 .sha256 文件为准）
 ```
 
 **B. 手机在手，现场打包**
@@ -91,7 +91,7 @@ python scripts/persist/backup_bundle.py --from-local
 `<包>.zip` 与 `<包>.zip.sha256` 放同一目录即可：
 
 ```bash
-python scripts/persist/rebuild_offline.py backup/bt-absvol-persist-backup-v1.4.1-20261214-193808.zip \
+python scripts/persist/rebuild_offline.py backup/bt-absvol-persist-backup-v1.4.1-<时间戳>.zip \
     --toolchain toolchain --out out
 ```
 
@@ -101,7 +101,7 @@ python scripts/persist/rebuild_offline.py backup/bt-absvol-persist-backup-v1.4.1
 
 ```bash
 # 解压（Git Bash 有 unzip 时可用 unzip -q <包>.zip -d D；否则用 Python）
-python -m zipfile -e backup/bt-absvol-persist-backup-v1.4.1-20261214-193808.zip D
+python -m zipfile -e backup/bt-absvol-persist-backup-v1.4.1-<时间戳>.zip D
 
 # 用包里自带的脚本跑，不需要原仓库
 python D/repo/scripts/persist/rebuild_offline.py --from-dir D \
@@ -113,7 +113,7 @@ python D/repo/scripts/persist/rebuild_offline.py --from-dir D \
 任一步失败都会非零退出并打印 `错误: ...`。全部通过时最后会看到 `=========== 离线重建完成 ===========`，且包含以下关键行：
 
 ```text
-[verify] 整包 sha256 通过: 226f23f8…bcc9
+[verify] 整包 sha256 通过: <与 .zip.sha256 一致的 64 位哈希>
 [verify] 包内 SHA256SUMS 通过: 23 个文件
 [verify] 原厂库 sha256 通过: a45482b7996b34691475dbdd3944746f5766067a47166f55784c174026fb07cb  (3827296 bytes)
 [magisk] patched sha256 = 54dd6fd3b865a77d5d15e47a0d25c98888bbbdbc4c758a4c74b5874569002b16
@@ -247,7 +247,7 @@ python scripts/persist/persist_ctl.py uninstall --reboot
 | 补丁 `libbluetooth_qti.so` | `54dd6fd3b865a77d5d15e47a0d25c98888bbbdbc4c758a4c74b5874569002b16` |
 | `bt-absvol-persist-magisk-v1.4.1.zip`（可复现） | `b1b8fa6c43464a88ee3400b2bce66f4f3ba0e800b026ef903f912703ae1e781a` |
 | `bt-absvol-hook-v1.0.0.apk` 签名证书 | `b3d36f6087d294e5be9880f916eab735bb2966164e263c5fd94c8b4881318330`（APK 文件哈希每次构建不同） |
-| 最终备份包 `bt-absvol-persist-backup-v1.4.1-20261214-193808.zip` | `226f23f8572068661ddfc9cf0075511a93043c3700a1541d82a68cd4e8d9bcc9` |
+| 备份包 `bt-absvol-persist-backup-v1.4.1-<时间戳>.zip` | 见同目录 `.zip.sha256`（每次打包不同） |
 
 ```bash
 # 三条命令速记
