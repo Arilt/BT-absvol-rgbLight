@@ -87,7 +87,7 @@ getStreamVolumeDb(3, 8, 2=SPEAKER)   = -17.15 dB
 
 所以**只改 `EXT_MEDIA` 毫无效果**（已实测确认：改完 dB 一位都没变），必须改 `HEADSET`。
 
-## 5. 采用的改法
+## 5. 采用的改法（⚠️ 已于 v1.2.2 撤回，见 CHANGELOG）
 
 只替换 `AUDIO_STREAM_MUSIC` + `DEVICE_CATEGORY_HEADSET`（以及同值的 `EXT_MEDIA`）一条曲线：
 
