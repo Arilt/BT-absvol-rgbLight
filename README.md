@@ -7,8 +7,8 @@
 ## 问题与根因
 
 - 现象：蓝牙音乐传输正常，但播放中灯带完全熄灭；停止播放后恢复默认灯效。其他手机连接同一音箱可正常律动。
-- 根因：手机蓝牙 AVRCP 模块 `Avrcp_ext.updateCurrentMediaState()` 把“A2DP 音频状态必须为 `STATE_PLAYING`”作为播放状态的前置条件。运行时 Hook 实测确认：在这台设备上 `MSG_SET_A2DP_AUDIO_STATE(18)` 回调**从未到达**，`mA2dpState` 恒为 `11`(NOT_PLAYING)，而 MediaSession 已是 PLAYING、`isMusicActive=true`。于是手机向音箱误报 `PLAYSTATUS_PAUSED(2)`，音箱退出律动、灯光熄灭。
-- 详细证据见 `docs/HOOK_VERIFICATION.md`；字节码补丁失败分析见 `docs/ROOT_CAUSE_ANALYSIS.md`。
+- 根因（**待复测确认**）：手机蓝牙 AVRCP 模块 `Avrcp_ext.updateCurrentMediaState()` 把“A2DP 音频状态必须为 `STATE_PLAYING`”作为播放状态的前置条件。若连接音箱后播放时 `mA2dpState` 仍停在 `11`(NOT_PLAYING)，则 `isPlaying` 会被算成 false，导致手机向音箱误报 `PLAYSTATUS_PAUSED(2)`，音箱退出律动、灯光熄灭。**该结论需在音箱开机并成功连接后重新采集验证**（此前一次采集是在音箱断开状态下做的，已作废）。
+- 详细验证进展见 `docs/HOOK_VERIFICATION.md`；字节码补丁失败分析见 `docs/ROOT_CAUSE_ANALYSIS.md`。
 
 ## 目录结构
 
@@ -64,7 +64,7 @@
 ## 当前状态
 
 - `v1.0.3`：已回滚到原始 `Bluetooth.vdex`（SHA-256 `95fdc6f9…dd2`），手机重启后蓝牙 `enabled=true / state=ON`，`Bluetooth crashed 0 times`，连续观察无重启循环。
-- `v1.0.5`：LSPosed 管理器已装并激活；用 Frida 16 做了只读运行时 Hook 验证，实证 `MSG_SET_A2DP_AUDIO_STATE(18)` 回调 0 次、`mA2dpState` 恒为 11，根因得到确认。**尚未启用任何实际修正**，手机系统文件未被改动。详见 `docs/HOOK_VERIFICATION.md`。
+- `v1.0.5`：LSPosed 管理器已装并激活；用 Frida 16 做了只读运行时 Hook 验证，确认 Hook 环境、真实字段/方法与调用链均与高通 pie 源码一致。**尚未启用任何实际修正**，手机系统文件未被改动。注意：首次根因采集时音箱处于断开状态，结论已作废，待在音箱开机连接后复测。详见 `docs/HOOK_VERIFICATION.md`。
 - 已确认设备具备 LSPosed Hook 条件：Zygisk 开启、LSPosed v2.2.0 已注入、denylist 为空；管理器已安装。详见 `docs/SOURCE_RESEARCH.md`。
 - `v1.0.1` 的 8 字节补丁在 JIT 编译时触发 ART `SIGSEGV`，`tombstone` 栈顶为 `art::HInstructionBuilder::LoadNullCheckedLocal`，映射文件 `/system/app/Bluetooth/oat/arm64/Bluetooth.vdex`；系统是 `Disabled due to CRASH` / `Enabled due to RESTARTED` 每 3 秒循环。
 - 之前的播放状态日志（`isPlaying = true` / `newPlayStatus:1`）发生在崩溃前的解释器路径，**不能证明补丁安全或灯光问题已解决**。
@@ -103,7 +103,7 @@ Windows 用户可直接双击 `scripts/backup_bluetooth.bat`。脚本会采集�
 
 ### 后续可行方向
 
-1. **优先：运行时 Hook（LSPosed 模块或 Frida），不改 vdex。** 只读调试 Hook 已验证可行，切入点与源码一致；实测确认 `mA2dpState` 恒为 11 是根因。修正需以 MediaSession `playState` / `isMusicActive()` 为准。具体写入点与步骤见 `docs/HOOK_VERIFICATION.md`。
+1. **优先：运行时 Hook（LSPosed 模块或 Frida），不改 vdex。** 只读调试 Hook 已验证环境可用、切入点与源码一致。根因仍需在音箱连接后复测确认，修正需以 MediaSession `playState` / `isMusicActive()` 为准。具体进展见 `docs/HOOK_VERIFICATION.md`。
 2. 源码重编译方案：已找到 Android 9 pie 分支的 Qualcomm `Avrcp_ext.java`（aosp-caf-upstream 镜像），但本机是 MIUI 定制版，仍需完整源码与构建环境；详见 `docs/SOURCE_RESEARCH.md`。
 3. 任何新方案上线前必须做**至少 10 分钟真机压力测试**（反复播放/停止、切换应用），确认无 tombstone、蓝牙不重启；并保留一键禁用 Hook 的回滚路径。
 

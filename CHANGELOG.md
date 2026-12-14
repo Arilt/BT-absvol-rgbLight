@@ -20,6 +20,13 @@
 - 手机系统文件未改动，`Bluetooth.vdex` 仍为原始版本；未启用任何实际修正。
 - 下一步再补一轮只读验证，确认哪个运行时写入点能真正改变上报音箱的 `newPlayStatus`，经用户确认并压力测试后才启用修正。
 
+### Correction（10:17）
+
+- **作废**首次根因结论：该轮采集时音箱 `KUANGXIANG K3`（`AA:BB:CC:DD:EE:FF`）处于 `Disconnected`（`A2dpStateMachine state=Disconnected`、`mActiveDevice=null`），因此“`what=18` 0 次 / `mA2dpState` 恒 11”属无连接设备的正常表现，不能作为缺陷证据。
+- 仍然成立：Hook 环境与切入点有效；调用链 `updateCurrentMediaState → updatePlayStatusForDevice → updatePlayStatusToStack → registerNotificationRspPlayStatusNative` 存在；断连时 `updatePlayStatusToStack(1)` 返回 false。
+- 新增调用链追踪脚本 `scripts/frida/enum_playstatus_methods.py`、`trace_playstatus_chain.py`（均只读）。
+- 待音箱开机并成功连接后重新采集，再据实修正 `docs/HOOK_VERIFICATION.md`。
+
 ## v1.0.4 — 2026-12-14（Hook 环境评估与源码检索）
 
 ### Added

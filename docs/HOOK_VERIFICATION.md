@@ -5,6 +5,19 @@
 目的：在动任何修复之前，用运行时 Hook 实证 AVRCP 播放状态判定链路，确认根因与 Hook 切入点。
 性质：**全程只读**。三个 Hook 均只 `send()` 日志，未修改任何参数、返回值或字段。
 
+> ## ⚠️ 重要更正（2026-12-14 10:17）
+>
+> 本轮第 3、4 节的"`what=18` 回调 0 次、`mA2dpState` 恒为 11"观测，是在 **音箱 `KUANGXIANG K3` 实际处于 Disconnected** 的状态下采集的（`A2dpStateMachine state=Disconnected`，`mActiveDevice=null`）。
+>
+> 没有 A2DP 设备连接时，`mA2dpState` 本来就会停在 11、`MSG_SET_A2DP_AUDIO_STATE(18)` 本来就不会来。因此**该观测不能作为"缺陷根因"的证据，第 3、4 节的结论作废**，需在音箱开机并成功连接后重新采集。
+>
+> 已确认仍然成立的部分：
+> - Hook 环境与切入点（第 2 节）有效；
+> - 调用链 `updateCurrentMediaState → updatePlayStatusForDevice → updatePlayStatusToStack → registerNotificationRspPlayStatusNative` 存在；
+> - 断连状态下 `updatePlayStatusToStack(1)` 返回 false（无连接设备时上报失败，符合预期）。
+>
+> 待音箱开启并连接后，需重新执行以下验证才能定论。
+
 ## 1. Hook 环境
 
 | 项目 | 结果 |
@@ -48,7 +61,7 @@ Hook 已成功挂到：
 
 脚本：`scripts/frida/debug_hook_avrcp.py`，原始日志：`logs/avrcp_hook_debug_20261214.log`（284 行）。
 
-## 3. 实测证据
+## 3. 实测证据（⚠️ 已作废——音箱未连接，见顶部更正）
 
 触发序列：启动酷狗 → 播放 → 暂停 → 强制停止，全程抓 Hook 日志 75 秒。
 
@@ -84,11 +97,11 @@ convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
 | `convertPlay` 在 state=3 → playStatus=1(PLAYING) | 10 | 按 MediaSession 判定，播放状态本身是对的 |
 | `convertPlay` 在 state=2 → playStatus=2(PAUSED) | 144 | 停止后正确回落 |
 
-## 4. 根因结论（比原分析更精确）
+## 4. 根因结论（⚠️ 已作废，待音箱连接后重测）
 
-原分析认为是“A2DP 状态回调迟到造成竞态窗口”。实测修正为：
+原分析认为是“A2DP 状态回调迟到造成竞态窗口”。本轮首次实测因**音箱未连接**而无法验证，需在音箱开机连接后重新采集。以下为待验证的假设，**不作为结论**：
 
-> 在这台设备上，`MSG_SET_A2DP_AUDIO_STATE(18)` 回调**根本不会到达**，`mA2dpState` 恒为 `11`(STATE_NOT_PLAYING)，从未变成 `10`。
+> 假设（待验证）：若连接音箱后播放下 `MSG_SET_A2DP_AUDIO_STATE(18)` 仍不到达、`mA2dpState` 仍恒为 11，则与开源源码的 `<mA2dpState == STATE_PLAYING>` 前置条件冲突，会导致误报 PAUSED。届时需据实修正。
 
 对照开源源码的判定：
 
