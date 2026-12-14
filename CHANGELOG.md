@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## v1.0.1 — 2026-12-14（已应用修复）
+
+### Changed
+
+- 按用户确认优先采用方式 2：直接替换重编译后的 `Bluetooth.vdex`（8 字节补丁）。
+- 应用前校验原始 SHA-256 一致，写回后校验 patched SHA-256 一致，手机已重启。
+- 重启后验证：蓝牙服务正常；播放时 `Avrcp_ext` 上报 `isPlaying=true` / `newPlayStatus:1`，停止后回落至 `false` / `2`。
+- `README.md` 与 `docs/VERIFICATION.md` 更新为已应用状态及实测结果。
+
 ## v1.0.0 — 2026-12-14（修复前基线）
 
 ### Added

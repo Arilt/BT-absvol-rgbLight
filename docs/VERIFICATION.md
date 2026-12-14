@@ -37,6 +37,23 @@
    停止播放后应回到 `isPlaying = false` / `newPlayStatus:2` 或 STOPPED。
 6. 观察音箱灯光：播放中进入音乐律动；停止后恢复默认灯效。
 
+## 实测结果（2026-12-14 09:04 GMT+8，v1.0.1）
+
+- 修复前 `Bluetooth.vdex` SHA-256：`95fdc6f918631fc28645e4a7755b07a2cb8745b3239f15d953db73354e1b0dd2`（与备份一致）
+- 写回后 / 重启后 SHA-256：`660bef72aacd8c4316466b0e4d10c25b78fef358cc845fab2dbc070a7d2169a7`
+- 重启后蓝牙服务：`enabled: true`，`state: ON`，`Profile: A2dpService` 存在，无服务崩溃。
+- 播放验证：启动酷狗概念版并触发播放后，`PlaybackState {state=3}`（PLAYING），日志出现：
+  ```text
+  Avrcp_ext: updateCurrentMediaState: isPlaying = true
+  Avrcp_ext: newPlayStatus:1
+  ```
+- 停止验证：`am force-stop com.kugou.android.lite` 后日志回到：
+  ```text
+  Avrcp_ext: updateCurrentMediaState: isPlaying = false
+  Avrcp_ext: newPlayStatus:2
+  ```
+- 物理音箱灯光最终效果需用户连接音箱后确认。
+
 ## 回滚触发条件
 
 出现以下任一情况，立即执行 `RESTORE_GUIDE.md`：

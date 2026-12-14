@@ -48,9 +48,12 @@
 
 ## 当前状态
 
-- `v1.0.0`：已完成根因定位、源码级补丁、二进制最小补丁生成和修复前完整备份。
-- **修复尚未应用**：等待用户明确确认后才执行 `scripts/apply_fix.sh`，届时会重启手机并验证。
-- 备份校验：`backup/SERIAL01/20261214-085058/sha256sums.txt`。
+- `v1.0.1`：修复已通过方式 2（直接替换重编译字节码）应用到 `SERIAL01`，手机已重启。
+- 重启后校验：`Bluetooth.vdex` SHA-256 为 patched 值，蓝牙服务正常（enabled=true / state=ON）。
+- 播放验证：MediaSession 进入 `state=3(PLAYING)` 时，`Avrcp_ext` 输出 `isPlaying = true`、`newPlayStatus:1`；停止播放后回到 `isPlaying = false`、`newPlayStatus:2`。
+- 仍需用户在物理音箱上最终确认播放中灯光进入律动、停止后恢复默认。
+- 修复前完整备份与校验清单：`backup/SERIAL01/20261214-085058/`。
+- 回滚：执行 `scripts/rollback.sh` 或按 `docs/RESTORE_GUIDE.md` 恢复。
 
 ## 两种修复方式
 
