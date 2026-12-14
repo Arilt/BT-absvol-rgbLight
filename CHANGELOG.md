@@ -1,5 +1,35 @@
 # CHANGELOG
 
+## v1.2.0 — 2026-12-14（可用方案：重写音量曲线，任意音量都点亮律动）
+
+### Added
+
+- 新增 `docs/VOLUME_CURVE_SOLUTION.md`：完整方案、证据链、副作用与回滚说明。
+- 新增 `assets/audio/audio_policy_volumes.bt-curve.xml`（新曲线）与 `audio_policy_volumes.stock.xml`（原厂，回滚用，sha256 与设备备份一致）。
+- 新增 `scripts/audio/apply_volume_curve.sh`（临时 bind mount）、`install_module.sh`（Magisk 持久化）、`rollback.sh`（一键回滚）。
+- 新增只读探针：`scripts/frida/probe_devicefeatures.py`、`probe_absvol.py`、`force_absvol.py`（后者可 `--revert` 完整复位）。
+
+### Changed
+
+- **给出可满足"手机音量随便调、灯都正常"的方案**：重写 `AUDIO_STREAM_MUSIC` + `DEVICE_CATEGORY_HEADSET` 的音量曲线为 `1,-2000 / 100,0`，把衰减范围从 `-71.5~0 dB` 压缩到 `-20~0 dB`。
+  - 实测第 8 档 PCM 电平：`-26.49 dB → -9.49 dB`，高于此前验证"灯亮"的第 12 档（`-11.11 dB`）。
+  - 第 1 档：`-65.60 dB → -18.99 dB`；第 15 档仍为 `0 dB`。
+  - 扬声器实测保持原值（第 8 档 `-17.15 dB`），通话音量曲线未动。
+
+### Fixed
+
+- **证伪"启用 AVRCP 绝对音量"路线**，并记录两道闸门：
+  - 音箱 SDP 仅申报 `features=1`（无 `BTRC_FEAT_ABSOLUTE_VOLUME 0x02`），运行时 `isAbsoluteVolumeSupportingDevice=false`、`mInitialRemoteVolume=-1`。
+  - 在 Java 层强开后再调音量，native 仍拒绝：`bt_btif: set_volume_sho_mcast: Abs Vol not supported: 0x3c` → `setVolumeNative failed`。
+- **纠正 device category 误判**：`AUDIO_DEVICE_OUT_BLUETOOTH_A2DP` 在本机归入 `DEVICE_CATEGORY_HEADSET`（与 AOSP `getDeviceCategory()` 一致），因此只改 `EXT_MEDIA` 无效（改后 dB 完全未变，已实测）。判据：`bt(idx8)` 与 `headset(idx8)` 均为 `-26.49 dB`。
+
+### Notes
+
+- 副作用：有线耳机与蓝牙共用 `DEVICE_CATEGORY_HEADSET`，低档位会比以前响；若觉得最小音量仍偏响，用音箱侧音量补偿。
+- 若最轻档仍点不亮灯，把曲线起点从 `1,-2000` 调到 `1,-1600` 后再测。
+- 「只影响蓝牙、不影响有线耳机」需要按设备类型分流的运行时 Hook，本次未做。
+- 实验中的 `avrcpSupportsAbsoluteVolume(true)` 会让 AudioService 停用 PCM 衰减而 native 又发不出命令（表现为音量条失效、一直最大声），已用 `force_absvol.py --revert` 完整复位，无残留。
+
 ## v1.1.0 — 2026-12-14（根因定论：媒体音量过低）
 
 ### Added

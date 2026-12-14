@@ -2,7 +2,9 @@
 
 排查小米 Note 3（`SERIAL01`）通过蓝牙向 RGB 音箱/灯带播放音乐时，灯光熄灭而不进入音乐律动的问题。
 
-> **当前结论（v1.1.0，已定论）**：音箱灯灭**不是蓝牙 AVRCP 缺陷**。运行时只读 Hook 实测证明，音箱正常连接时手机 `isPlaying = true`、`newPlayStatus:1`、并明确向音箱上报 `PLAYSTATUS_PLAYING(1)`，A2DP 也有活动音轨。真实原因是**手机媒体音量过低导致 PCM 幅度仅 4.7%（-26.5 dB）**，音箱律动灯检测不到信号。音量拉到索引 15（0 dB）后灯恢复律动，已在真机两轮复现。详见 `docs/VOLUME_ROOT_CAUSE.md`。
+> **当前结论（v1.2.0）**：音箱灯灭**不是蓝牙 AVRCP 缺陷**。运行时只读 Hook 实测证明，音箱正常连接时手机 `isPlaying = true`、`newPlayStatus:1`、并明确向音箱上报 `PLAYSTATUS_PLAYING(1)`，A2DP 也有活动音轨。真实原因是**手机媒体音量过低导致 PCM 幅度仅 4.7%（-26.5 dB）**，音箱律动灯检测不到信号。详见 `docs/VOLUME_ROOT_CAUSE.md`。
+>
+> **v1.2.0 已给出可用方案**：不改音箱、不改协议栈，只重写音频策略里 `DEVICE_CATEGORY_HEADSET` 的媒体音量曲线，把衰减范围从 `-71.5~0 dB` 压缩到 `-20~0 dB`。实测第 8 档 PCM 电平从 `-26.5 dB` 提升到 `-9.5 dB`，**高于此前验证"灯会亮"的第 12 档（-11.1 dB）**，因此任意音量档位都能点亮律动，且扬声器音量完全不受影响。详见 `docs/VOLUME_CURVE_SOLUTION.md`。
 
 ## 问题与根因
 
@@ -10,7 +12,12 @@
 - 根因（**已定论**）：手机媒体音量索引 8 时线性增益仅 `0.0474`（-26.5 dB），送到音箱的 PCM 幅度过小，音箱的音频驱动式律动灯不触发。
   - 索引 8 → `0.0474`（-26.5 dB）→ 灯灭；索引 15 → `1.0000`（0 dB）→ 灯律动。
   - 深层原因：手机未对该音箱启用 AVRCP 绝对音量（`setAbsVolumeFlag = false`，伴随 `Invalid device index` 报错），音量只能在软件侧衰减 PCM；音箱自身音量为 15/15 且与手机 PCM 幅度相互独立，所以"听着够响但 PCM 很小"。
-- 处置：手机媒体音量保持高档，响度用音箱自身音量键调（互不影响）。彻底修复需让绝对音量生效，详见 `docs/VOLUME_ROOT_CAUSE.md`。
+- 处置（v1.1.0，临时）：手机媒体音量保持高档，响度用音箱自身音量键调（互不影响）。
+- 处置（v1.2.0，推荐）：重写媒体音量曲线，使任意档位的 PCM 电平都足以点亮律动。
+  - 关键发现：这台 MIUI 把 `AUDIO_DEVICE_OUT_BLUETOOTH_A2DP` 归入 `DEVICE_CATEGORY_HEADSET`（与 AOSP 一致），所以只改 `EXT_MEDIA` 无效（已实测），必须改 `HEADSET` 那条。
+  - 代价：有线耳机低档位也会变响（共用同一 device category）；扬声器与通话音量不受影响。
+  - 一键应用/回滚见 `scripts/audio/`，细节见 `docs/VOLUME_CURVE_SOLUTION.md`。
+- 「启用 AVRCP 绝对音量」已被证伪：音箱 SDP 只申报 `features=1`（无 `0x02`），且 native `set_volume_sho_mcast` 会二次拦截，Java 层强开无效。证据见 `docs/VOLUME_CURVE_SOLUTION.md` 第 2 节。
 - 已作废：`docs/ROOT_CAUSE_ANALYSIS.md` 的 vdex 字节码补丁方案（会导致蓝牙无限重启）；`docs/HOOK_VERIFICATION.md` 中断连状态下的观测。
 
 ## 目录结构
@@ -21,6 +28,7 @@
 ├── CHANGELOG.md                  版本变更记录
 ├── VERSION                       当前版本
 ├── docs/
+│   ├── VOLUME_CURVE_SOLUTION.md  ★ v1.2.0 方案：重写音量曲线，任意音量都点亮律动
 │   ├── VOLUME_ROOT_CAUSE.md      ★ 根因定论：媒体音量过低导致 PCM 幅度不足
 │   ├── ROOT_CAUSE_ANALYSIS.md    早期 AVRCP 假设与 vdex 补丁（已作废，仅存档）
 │   ├── SOURCE_RESEARCH.md        Hook 环境评估与 Qualcomm/AOSP 源码检索结果
@@ -28,6 +36,14 @@
 │   ├── BACKUP_GUIDE.md           一键备份脚本使用说明（本地敏感数据）
 │   ├── RESTORE_GUIDE.md          恢复/回滚指南
 │   └── VERIFICATION.md           修复后验证清单
+├── assets/
+│   └── audio/
+│       ├── audio_policy_volumes.bt-curve.xml   新曲线（已应用）
+│       └── audio_policy_volumes.stock.xml      原厂曲线（回滚用）
+├── scripts/audio/
+│   ├── apply_volume_curve.sh     临时应用（bind mount，重启失效）
+│   ├── install_module.sh         持久化（Magisk 模块）
+│   └── rollback.sh               一键回滚
 ├── patches/
 │   └── v1.0.0/
 │       └── avrcp_light_fix.patch 源码级补丁（说明用）
