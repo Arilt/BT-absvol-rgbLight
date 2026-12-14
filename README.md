@@ -45,6 +45,7 @@
 ├── CHANGELOG.md                  版本变更记录
 ├── VERSION                       当前版本
 ├── docs/
+│   ├── INSTALL_GUIDE.md          ★ v1.4.1 安装说明：从备份包离线重建并装回手机的完整步骤
 │   ├── PERSISTENCE_SOLUTION.md   ★ v1.4.0 持久化：Magisk（native）+ LSPosed（Java）、备份/还原判断与实测
 │   ├── ABS_VOLUME_SOLUTION.md    ★ v1.3.0 方案：打通 AVRCP 绝对音量的定位/修复/验证
 │   ├── VOLUME_CURVE_SOLUTION.md  v1.2.0 方案：重写音量曲线（已撤回，仅存档）
@@ -142,6 +143,7 @@ python scripts/persist/backup_bundle.py                  # 有设备：刷新快
 python scripts/persist/rebuild_offline.py <备份包.zip> --toolchain <工具链根目录> --out out
 ```
 
+- **离线重建与安装的完整步骤见 `docs/INSTALL_GUIDE.md`**（备份包校验 → 工具链 → 重建 → 装回 → 验证 → 排查 → 还原）。
 - 备份包 `backup/bt-absvol-persist-backup-v<版本>-<时间戳>.zip`（+`.sha256`）内含原厂库、`repo/` 源码快照、签名密钥、LSPosed 配置库快照（可用 `--no-lsposed`/`--no-signing-key`/`--no-source` 剔除）、`BACKUP_INFO.json`、`SHA256SUMS`、`README.txt`；解压后仅凭 `repo/scripts/persist/rebuild_offline.py --from-dir <目录>` 即可离线重建（校验原厂库/补丁库/Magisk zip 哈希，APK 用同签名密钥）。详见 `docs/PERSISTENCE_SOLUTION.md` 第 7.1 节。
 
 ## 本地备份（不纳入版本控制）

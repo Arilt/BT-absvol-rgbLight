@@ -68,6 +68,7 @@ SOURCE_ITEMS = (
     "scripts/persist/build_xposed_module.py",
     "scripts/persist/rebuild_offline.py",
     "scripts/persist/persist_ctl.py",
+    "docs/INSTALL_GUIDE.md",
     "docs/PERSISTENCE_SOLUTION.md",
     "docs/ABS_VOLUME_SOLUTION.md",
 )

@@ -12,6 +12,8 @@
   校验链：整包 sidecar → 包内 `SHA256SUMS` → 原厂库三方一致 → 补丁库 → Magisk zip 哈希；APK 用包内密钥同签名。
   支持 `--bundle <zip>` 与 `--from-dir <解压目录>`（后者可完全脱离原仓库）。
 - `docs/PERSISTENCE_SOLUTION.md` 第 7.1 节：备份包结构、离线重建用法与实测记录。
+- `docs/INSTALL_GUIDE.md`：安装说明——前提条件、备份包校验、工具链布局、两种离线重建方式、产物放回、
+  `install --reboot` 与手动安装、验证清单、常见问题排查、还原与哈希速查（同时打入备份包 `repo/docs/`）。
 
 ### Changed
 
