@@ -1,0 +1,284 @@
+attaching to com.android.bluetooth pid 2416 for 75 s
+== debug hook installed (READ-ONLY) ==
+hooked handleMessage
+hooked updateCurrentMediaState
+hooked convertPlayStateToPlayStatus
+UCMS before: mA2dpState=11 playState=2 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=2, position=-1, buffered position=0, speed=0.0, updated=1532069, actions=0, custom actions=[], active item id=-1, error=null}
+UCMS before: mA2dpState=11 playState=2 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=2, position=-1, buffered position=0, speed=0.0, updated=1532069, actions=0, custom actions=[], active item id=-1, error=null}
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+UCMS after : mA2dpState=11 playState=2 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=2, position=-1, buffered position=0, speed=0.0, updated=2806957, actions=0, custom actions=[], active item id=-1, error=null}
+UCMS after : mA2dpState=11 playState=2 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=2, position=-1, buffered position=0, speed=0.0, updated=2806957, actions=0, custom actions=[], active item id=-1, error=null}
+UCMS before: mA2dpState=11 playState=2 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=2, position=-1, buffered position=0, speed=0.0, updated=2806957, actions=0, custom actions=[], active item id=-1, error=null}
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+UCMS after : mA2dpState=11 playState=2 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=2, position=-1, buffered position=0, speed=0.0, updated=2806998, actions=0, custom actions=[], active item id=-1, error=null}
+UCMS before: mA2dpState=11 playState=2 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=2, position=-1, buffered position=0, speed=0.0, updated=2806998, actions=0, custom actions=[], active item id=-1, error=null}
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+UCMS after : mA2dpState=11 playState=2 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=2, position=-1, buffered position=0, speed=0.0, updated=2807029, actions=0, custom actions=[], active item id=-1, error=null}
+UCMS before: mA2dpState=11 playState=2 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=2, position=-1, buffered position=0, speed=0.0, updated=2807029, actions=0, custom actions=[], active item id=-1, error=null}
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+UCMS after : mA2dpState=11 playState=2 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=2, position=-1, buffered position=0, speed=0.0, updated=2807054, actions=0, custom actions=[], active item id=-1, error=null}
+UCMS before: mA2dpState=11 playState=2 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=2, position=-1, buffered position=0, speed=0.0, updated=2807054, actions=0, custom actions=[], active item id=-1, error=null}
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+UCMS after : mA2dpState=11 playState=2 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=2, position=-1, buffered position=0, speed=0.0, updated=2810586, actions=0, custom actions=[], active item id=-1, error=null}
+UCMS before: mA2dpState=11 playState=2 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=2, position=-1, buffered position=0, speed=0.0, updated=2810586, actions=0, custom actions=[], active item id=-1, error=null}
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+UCMS after : mA2dpState=11 playState=2 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=2, position=-1, buffered position=0, speed=0.0, updated=2810688, actions=0, custom actions=[], active item id=-1, error=null}
+UCMS before: mA2dpState=11 playState=2 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=2, position=-1, buffered position=0, speed=0.0, updated=2810688, actions=0, custom actions=[], active item id=-1, error=null}
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+UCMS after : mA2dpState=11 playState=2 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=2, position=-1, buffered position=0, speed=0.0, updated=2810713, actions=0, custom actions=[], active item id=-1, error=null}
+UCMS before: mA2dpState=11 playState=2 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=2, position=-1, buffered position=0, speed=0.0, updated=2810713, actions=0, custom actions=[], active item id=-1, error=null}
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+UCMS after : mA2dpState=11 playState=2 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=2, position=-1, buffered position=0, speed=0.0, updated=2810737, actions=0, custom actions=[], active item id=-1, error=null}
+UCMS before: mA2dpState=11 playState=2 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=2, position=-1, buffered position=0, speed=0.0, updated=2810737, actions=0, custom actions=[], active item id=-1, error=null}
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+UCMS after : mA2dpState=11 playState=2 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=2, position=-1, buffered position=0, speed=1.0, updated=2811463, actions=948, custom actions=[], active item id=-1, error=null}
+UCMS before: mA2dpState=11 playState=2 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=2, position=-1, buffered position=0, speed=1.0, updated=2811463, actions=948, custom actions=[], active item id=-1, error=null}
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+UCMS after : mA2dpState=11 playState=2 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=2, position=-1, buffered position=0, speed=1.0, updated=2811463, actions=948, custom actions=[], active item id=-1, error=null}
+UCMS before: mA2dpState=11 playState=2 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=2, position=-1, buffered position=0, speed=1.0, updated=2811463, actions=948, custom actions=[], active item id=-1, error=null}
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+UCMS after : mA2dpState=11 playState=2 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=2, position=-1, buffered position=0, speed=1.0, updated=2811463, actions=948, custom actions=[], active item id=-1, error=null}
+UCMS before: mA2dpState=11 playState=2 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=2, position=-1, buffered position=0, speed=1.0, updated=2811463, actions=948, custom actions=[], active item id=-1, error=null}
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+UCMS after : mA2dpState=11 playState=2 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=2, position=0, buffered position=0, speed=1.0, updated=2812423, actions=948, custom actions=[], active item id=-1, error=null}
+UCMS before: mA2dpState=11 playState=2 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=2, position=0, buffered position=0, speed=1.0, updated=2812423, actions=948, custom actions=[], active item id=-1, error=null}
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+UCMS after : mA2dpState=11 playState=2 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=2, position=0, buffered position=0, speed=1.0, updated=2812423, actions=948, custom actions=[], active item id=-1, error=null}
+UCMS before: mA2dpState=11 playState=2 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=2, position=0, buffered position=0, speed=1.0, updated=2812423, actions=948, custom actions=[], active item id=-1, error=null}
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=6 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=6 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=6 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+UCMS after : mA2dpState=11 playState=0 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=6, position=0, buffered position=0, speed=1.0, updated=2812543, actions=948, custom actions=[], active item id=-1, error=null}
+UCMS before: mA2dpState=11 playState=0 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=6, position=0, buffered position=0, speed=1.0, updated=2812543, actions=948, custom actions=[], active item id=-1, error=null}
+convPlay->status state=6 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=6 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=6 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=6 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=6 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=6 => playStatus=2 [1=PLAYING,2=PAUSED]
+UCMS after : mA2dpState=11 playState=0 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=6, position=0, buffered position=0, speed=1.0, updated=2812543, actions=948, custom actions=[], active item id=-1, error=null}
+UCMS before: mA2dpState=11 playState=0 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=6, position=0, buffered position=0, speed=1.0, updated=2812543, actions=948, custom actions=[], active item id=-1, error=null}
+convPlay->status state=6 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=6 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=6 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=6 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=6 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=6 => playStatus=2 [1=PLAYING,2=PAUSED]
+UCMS after : mA2dpState=11 playState=0 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=6, position=0, buffered position=0, speed=1.0, updated=2812543, actions=948, custom actions=[], active item id=-1, error=null}
+UCMS before: mA2dpState=11 playState=0 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=6, position=0, buffered position=0, speed=1.0, updated=2812543, actions=948, custom actions=[], active item id=-1, error=null}
+convPlay->status state=6 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=6 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=6 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=6 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=6 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=6 => playStatus=2 [1=PLAYING,2=PAUSED]
+UCMS after : mA2dpState=11 playState=0 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=6, position=0, buffered position=0, speed=1.0, updated=2813178, actions=948, custom actions=[], active item id=-1, error=null}
+UCMS before: mA2dpState=11 playState=0 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=6, position=0, buffered position=0, speed=1.0, updated=2813178, actions=948, custom actions=[], active item id=-1, error=null}
+convPlay->status state=6 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=6 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=6 => playStatus=2 [1=PLAYING,2=PAUSED]
+UCMS after : mA2dpState=11 playState=2 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=2, position=-1, buffered position=0, speed=1.0, updated=2813229, actions=948, custom actions=[], active item id=-1, error=null}
+UCMS before: mA2dpState=11 playState=2 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=2, position=-1, buffered position=0, speed=1.0, updated=2813229, actions=948, custom actions=[], active item id=-1, error=null}
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+UCMS after : mA2dpState=11 playState=2 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=2, position=-1, buffered position=0, speed=1.0, updated=2813282, actions=948, custom actions=[], active item id=-1, error=null}
+UCMS before: mA2dpState=11 playState=2 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=2, position=-1, buffered position=0, speed=1.0, updated=2813282, actions=948, custom actions=[], active item id=-1, error=null}
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+UCMS after : mA2dpState=11 playState=2 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=2, position=-1, buffered position=0, speed=1.0, updated=2813309, actions=948, custom actions=[], active item id=-1, error=null}
+UCMS before: mA2dpState=11 playState=2 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=2, position=-1, buffered position=0, speed=1.0, updated=2813309, actions=948, custom actions=[], active item id=-1, error=null}
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+UCMS after : mA2dpState=11 playState=2 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=2, position=-1, buffered position=0, speed=1.0, updated=2813346, actions=948, custom actions=[], active item id=-1, error=null}
+UCMS before: mA2dpState=11 playState=2 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=2, position=-1, buffered position=0, speed=1.0, updated=2813346, actions=948, custom actions=[], active item id=-1, error=null}
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+UCMS after : mA2dpState=11 playState=2 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=2, position=-1, buffered position=0, speed=1.0, updated=2813346, actions=948, custom actions=[], active item id=-1, error=null}
+UCMS before: mA2dpState=11 playState=2 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=2, position=-1, buffered position=0, speed=1.0, updated=2813346, actions=948, custom actions=[], active item id=-1, error=null}
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+UCMS after : mA2dpState=11 playState=2 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=2, position=-1, buffered position=0, speed=1.0, updated=2813346, actions=948, custom actions=[], active item id=-1, error=null}
+UCMS before: mA2dpState=11 playState=2 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=2, position=-1, buffered position=0, speed=1.0, updated=2813346, actions=948, custom actions=[], active item id=-1, error=null}
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+UCMS after : mA2dpState=11 playState=2 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=2, position=-1, buffered position=0, speed=1.0, updated=2813346, actions=948, custom actions=[], active item id=-1, error=null}
+UCMS before: mA2dpState=11 playState=2 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=2, position=-1, buffered position=0, speed=1.0, updated=2813346, actions=948, custom actions=[], active item id=-1, error=null}
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=6 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=6 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=6 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+UCMS after : mA2dpState=11 playState=0 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=6, position=0, buffered position=0, speed=1.0, updated=2814377, actions=948, custom actions=[], active item id=-1, error=null}
+UCMS before: mA2dpState=11 playState=0 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=6, position=0, buffered position=0, speed=1.0, updated=2814377, actions=948, custom actions=[], active item id=-1, error=null}
+convPlay->status state=6 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=6 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=6 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=6 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=6 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=6 => playStatus=2 [1=PLAYING,2=PAUSED]
+UCMS after : mA2dpState=11 playState=0 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=6, position=0, buffered position=0, speed=1.0, updated=2814421, actions=948, custom actions=[], active item id=-1, error=null}
+UCMS before: mA2dpState=11 playState=0 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=6, position=0, buffered position=0, speed=1.0, updated=2814421, actions=948, custom actions=[], active item id=-1, error=null}
+convPlay->status state=6 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=6 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=6 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=6 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=6 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=6 => playStatus=2 [1=PLAYING,2=PAUSED]
+UCMS after : mA2dpState=11 playState=0 isMusicActive=true mAudioMgrPlaying=false playerState=PlaybackState {state=6, position=0, buffered position=0, speed=1.0, updated=2814421, actions=948, custom actions=[], active item id=-1, error=null}
+UCMS before: mA2dpState=11 playState=0 isMusicActive=true mAudioMgrPlaying=false playerState=PlaybackState {state=6, position=0, buffered position=0, speed=1.0, updated=2814421, actions=948, custom actions=[], active item id=-1, error=null}
+UCMS before: mA2dpState=11 playState=0 isMusicActive=true mAudioMgrPlaying=false playerState=PlaybackState {state=6, position=0, buffered position=0, speed=1.0, updated=2814421, actions=948, custom actions=[], active item id=-1, error=null}
+convPlay->status state=6 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=6 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=6 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=6 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=6 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=6 => playStatus=2 [1=PLAYING,2=PAUSED]
+UCMS after : mA2dpState=11 playState=0 isMusicActive=true mAudioMgrPlaying=false playerState=PlaybackState {state=6, position=0, buffered position=0, speed=1.0, updated=2814421, actions=948, custom actions=[], active item id=-1, error=null}
+convPlay->status state=6 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=3 => playStatus=1 [1=PLAYING,2=PAUSED]
+UCMS after : mA2dpState=11 playState=1 isMusicActive=true mAudioMgrPlaying=false playerState=PlaybackState {state=3, position=3, buffered position=0, speed=1.0, updated=2814526, actions=948, custom actions=[], active item id=-1, error=null}
+UCMS before: mA2dpState=11 playState=1 isMusicActive=true mAudioMgrPlaying=true playerState=PlaybackState {state=3, position=3, buffered position=0, speed=1.0, updated=2814526, actions=948, custom actions=[], active item id=-1, error=null}
+convPlay->status state=3 => playStatus=1 [1=PLAYING,2=PAUSED]
+convPlay->status state=3 => playStatus=1 [1=PLAYING,2=PAUSED]
+UCMS after : mA2dpState=11 playState=1 isMusicActive=true mAudioMgrPlaying=true playerState=PlaybackState {state=3, position=25, buffered position=0, speed=1.0, updated=2814548, actions=948, custom actions=[], active item id=-1, error=null}
+UCMS before: mA2dpState=11 playState=1 isMusicActive=true mAudioMgrPlaying=true playerState=PlaybackState {state=3, position=25, buffered position=0, speed=1.0, updated=2814548, actions=948, custom actions=[], active item id=-1, error=null}
+convPlay->status state=3 => playStatus=1 [1=PLAYING,2=PAUSED]
+convPlay->status state=3 => playStatus=1 [1=PLAYING,2=PAUSED]
+UCMS after : mA2dpState=11 playState=1 isMusicActive=true mAudioMgrPlaying=true playerState=PlaybackState {state=3, position=38, buffered position=0, speed=1.0, updated=2814561, actions=948, custom actions=[], active item id=-1, error=null}
+UCMS before: mA2dpState=11 playState=1 isMusicActive=true mAudioMgrPlaying=true playerState=PlaybackState {state=3, position=38, buffered position=0, speed=1.0, updated=2814561, actions=948, custom actions=[], active item id=-1, error=null}
+convPlay->status state=3 => playStatus=1 [1=PLAYING,2=PAUSED]
+convPlay->status state=3 => playStatus=1 [1=PLAYING,2=PAUSED]
+UCMS after : mA2dpState=11 playState=1 isMusicActive=true mAudioMgrPlaying=true playerState=PlaybackState {state=3, position=550, buffered position=0, speed=1.0, updated=2815073, actions=948, custom actions=[], active item id=-1, error=null}
+UCMS before: mA2dpState=11 playState=1 isMusicActive=true mAudioMgrPlaying=false playerState=PlaybackState {state=3, position=550, buffered position=0, speed=1.0, updated=2815073, actions=948, custom actions=[], active item id=-1, error=null}
+convPlay->status state=3 => playStatus=1 [1=PLAYING,2=PAUSED]
+convPlay->status state=3 => playStatus=1 [1=PLAYING,2=PAUSED]
+UCMS after : mA2dpState=11 playState=1 isMusicActive=true mAudioMgrPlaying=false playerState=PlaybackState {state=3, position=15250, buffered position=0, speed=1.0, updated=2829773, actions=948, custom actions=[], active item id=-1, error=null}
+UCMS before: mA2dpState=11 playState=1 isMusicActive=true mAudioMgrPlaying=false playerState=PlaybackState {state=3, position=15250, buffered position=0, speed=1.0, updated=2829773, actions=948, custom actions=[], active item id=-1, error=null}
+convPlay->status state=3 => playStatus=1 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=6 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=6 => playStatus=2 [1=PLAYING,2=PAUSED]
+UCMS after : mA2dpState=11 playState=2 isMusicActive=true mAudioMgrPlaying=false playerState=PlaybackState {state=2, position=15160, buffered position=0, speed=1.0, updated=2829828, actions=948, custom actions=[], active item id=-1, error=null}
+UCMS before: mA2dpState=11 playState=2 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=2, position=15160, buffered position=0, speed=1.0, updated=2829828, actions=948, custom actions=[], active item id=-1, error=null}
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+UCMS after : mA2dpState=11 playState=2 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=2, position=15160, buffered position=0, speed=1.0, updated=2829828, actions=948, custom actions=[], active item id=-1, error=null}
+UCMS before: mA2dpState=11 playState=2 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=2, position=15160, buffered position=0, speed=1.0, updated=2829828, actions=948, custom actions=[], active item id=-1, error=null}
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+UCMS after : mA2dpState=11 playState=2 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=2, position=-1, buffered position=0, speed=0.0, updated=2832434, actions=0, custom actions=[], active item id=-1, error=null}
+UCMS before: mA2dpState=11 playState=2 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=2, position=-1, buffered position=0, speed=0.0, updated=2832434, actions=0, custom actions=[], active item id=-1, error=null}
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+convPlay->status state=2 => playStatus=2 [1=PLAYING,2=PAUSED]
+UCMS after : mA2dpState=11 playState=2 isMusicActive=false mAudioMgrPlaying=false playerState=PlaybackState {state=2, position=-1, buffered position=0, speed=0.0, updated=2832455, actions=0, custom actions=[], active item id=-1, error=null}
+== done, detaching ==

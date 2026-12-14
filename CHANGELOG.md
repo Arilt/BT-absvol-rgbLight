@@ -1,5 +1,25 @@
 # CHANGELOG
 
+## v1.0.5 — 2026-12-14（安装管理器 + 只读 Hook 实证根因）
+
+### Added
+
+- 以 root 安装 LSPosed 管理器（`org.lsposed.manager`），界面确认 `Activated` / v2.2.0 (7854) / API 102。
+- 新增 `docs/HOOK_VERIFICATION.md`：运行时只读 Hook 的完整验证报告与实证证据。
+- 新增只读调试脚本 `scripts/frida/discover_avrcp.py`、`introspect_avrcp.py`、`debug_hook_avrcp.py` 与实测日志 `hook_debug.log`。
+
+### Changed
+
+- Frida 客户端降到 16.7.19（配套 frida-tools 12.4.3），因 Frida 17 起 Java bridge 不再内置；推送 `frida-server-16.7.19-android-arm64` 到 `/data/local/tmp` 以 root 运行，成功 attach `com.android.bluetooth`。
+- 反射确认真实切入点与高通 pie 源码一致：`MSG_SET_A2DP_AUDIO_STATE=18`、`mA2dpState`、`mCurrentPlayerState`、`getBluetoothPlayState()`、`convertPlayStateToPlayStatus()`、`updateCurrentMediaState()`、`AvrcpMessageHandler.handleMessage()`。
+- 根因结论修正为更精确的形态：实测 `what=18` 回调 **0 次**、`mA2dpState` 恒为 11（从未到 10），而播放时 `state=3`、`playState=1`、`isMusicActive=true`。即 A2DP 状态回调根本不到达，比原先“竞态迟到”更严重。
+
+### Notes
+
+- 全程只读：三个 Hook 仅记录日志，未修改任何参数/返回值/字段。
+- 手机系统文件未改动，`Bluetooth.vdex` 仍为原始版本；未启用任何实际修正。
+- 下一步再补一轮只读验证，确认哪个运行时写入点能真正改变上报音箱的 `newPlayStatus`，经用户确认并压力测试后才启用修正。
+
 ## v1.0.4 — 2026-12-14（Hook 环境评估与源码检索）
 
 ### Added

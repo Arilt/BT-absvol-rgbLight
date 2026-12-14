@@ -2,13 +2,13 @@
 
 排查小米 Note 3（`SERIAL01`）通过蓝牙向 RGB 音箱/灯带播放音乐时，灯光熄灭而不进入音乐律动的问题。
 
-> **当前结论**：根因已定位在 AVRCP 播放状态判定。v1.0.1 的二进制补丁**无效且有害**，会导致蓝牙无限重启，已回滚。手机蓝牙现已恢复稳定，原灯光问题仍待安全的修复方案（源码重编译或经验证的运行时 Hook）。
+> **当前结论**：根因已定位在 AVRCP 播放状态判定，并已用运行时 Hook 实证。v1.0.1 的二进制补丁**无效且有害**，会导致蓝牙无限重启，已回滚。手机蓝牙现已恢复稳定。LSPosed 管理器已安装、Frida 调试 Hook 已验证可行，原灯光问题进入“安全运行时 Hook 修正”阶段（尚未启用实际修正）。
 
 ## 问题与根因
 
 - 现象：蓝牙音乐传输正常，但播放中灯带完全熄灭；停止播放后恢复默认灯效。其他手机连接同一音箱可正常律动。
-- 根因：手机蓝牙 AVRCP 模块 `Avrcp_ext.updateCurrentMediaState()` 把“A2DP 音频状态必须为 `STATE_PLAYING`”作为播放状态的前置条件。播放开始时 MediaSession 先进入 `PLAYING`，A2DP 状态回调晚到，导致手机向音箱误报 `PLAYSTATUS_PAUSED(2)`，音箱退出律动。
-- 详细证据与字节码补丁说明见 `docs/ROOT_CAUSE_ANALYSIS.md`。
+- 根因：手机蓝牙 AVRCP 模块 `Avrcp_ext.updateCurrentMediaState()` 把“A2DP 音频状态必须为 `STATE_PLAYING`”作为播放状态的前置条件。运行时 Hook 实测确认：在这台设备上 `MSG_SET_A2DP_AUDIO_STATE(18)` 回调**从未到达**，`mA2dpState` 恒为 `11`(NOT_PLAYING)，而 MediaSession 已是 PLAYING、`isMusicActive=true`。于是手机向音箱误报 `PLAYSTATUS_PAUSED(2)`，音箱退出律动、灯光熄灭。
+- 详细证据见 `docs/HOOK_VERIFICATION.md`；字节码补丁失败分析见 `docs/ROOT_CAUSE_ANALYSIS.md`。
 
 ## 目录结构
 
@@ -20,6 +20,7 @@
 ├── docs/
 │   ├── ROOT_CAUSE_ANALYSIS.md    根因与修复策略
 │   ├── SOURCE_RESEARCH.md        Hook 环境评估与 Qualcomm/AOSP 源码检索结果
+│   ├── HOOK_VERIFICATION.md      运行时 Hook 只读验证报告与实证证据
 │   ├── BACKUP_GUIDE.md           一键备份脚本使用说明（本地敏感数据）
 │   ├── RESTORE_GUIDE.md          恢复/回滚指南
 │   └── VERIFICATION.md           修复后验证清单
@@ -35,12 +36,18 @@
 │       ├── DO_NOT_USE.md         失效补丁警告
 │       ├── MANIFEST.md           修复包状态与失败原因
 │       └── sha256.txt            文件校验值
-└── scripts/
-    ├── backup_bluetooth.sh       一键备份手机蓝牙（需 root，电脑侧运行）
-    ├── backup_bluetooth.bat      Windows 双击启动器
-    ├── apply_fix.sh              已硬禁用：失效补丁禁止应用
-    ├── rollback.sh               手机端回滚（需 root）
-    └── verify_fix.sh             只读验证
+├── scripts/
+│   ├── backup_bluetooth.sh       一键备份手机蓝牙（需 root，电脑侧运行）
+│   ├── backup_bluetooth.bat      Windows 双击启动器
+│   ├── apply_fix.sh              已硬禁用：失效补丁禁止应用
+│   ├── rollback.sh               手机端回滚（需 root）
+│   ├── verify_fix.sh             只读验证
+│   └── frida/                    只读调试 Hook（LOGS 为实证日志）
+│       ├── discover_avrcp.py     枚举 AVRCP 类
+│       ├── introspect_avrcp.py   反射字段/方法签名
+│       └── debug_hook_avrcp.py   核心只读 Hook（不修改运行时）
+└── logs/
+    └── avrcp_hook_debug_20261214.log   实测播放/停止抓包日志
 ```
 
 ## 修复前环境
@@ -57,7 +64,8 @@
 ## 当前状态
 
 - `v1.0.3`：已回滚到原始 `Bluetooth.vdex`（SHA-256 `95fdc6f9…dd2`），手机重启后蓝牙 `enabled=true / state=ON`，`Bluetooth crashed 0 times`，连续观察无重启循环。
-- 已确认设备具备 LSPosed Hook 条件：Zygisk 开启、LSPosed v2.2.0 已注入、denylist 为空；管理器未安装但模块自带 `manager.apk`。详见 `docs/SOURCE_RESEARCH.md`。
+- `v1.0.5`：LSPosed 管理器已装并激活；用 Frida 16 做了只读运行时 Hook 验证，实证 `MSG_SET_A2DP_AUDIO_STATE(18)` 回调 0 次、`mA2dpState` 恒为 11，根因得到确认。**尚未启用任何实际修正**，手机系统文件未被改动。详见 `docs/HOOK_VERIFICATION.md`。
+- 已确认设备具备 LSPosed Hook 条件：Zygisk 开启、LSPosed v2.2.0 已注入、denylist 为空；管理器已安装。详见 `docs/SOURCE_RESEARCH.md`。
 - `v1.0.1` 的 8 字节补丁在 JIT 编译时触发 ART `SIGSEGV`，`tombstone` 栈顶为 `art::HInstructionBuilder::LoadNullCheckedLocal`，映射文件 `/system/app/Bluetooth/oat/arm64/Bluetooth.vdex`；系统是 `Disabled due to CRASH` / `Enabled due to RESTARTED` 每 3 秒循环。
 - 之前的播放状态日志（`isPlaying = true` / `newPlayStatus:1`）发生在崩溃前的解释器路径，**不能证明补丁安全或灯光问题已解决**。
 - 修复前完整备份仍保留：`backup/SERIAL01/20261214-085058/`。
@@ -95,10 +103,9 @@ Windows 用户可直接双击 `scripts/backup_bluetooth.bat`。脚本会采集�
 
 ### 后续可行方向
 
-1. **优先：LSPosed 运行时 Hook。** 已确认设备可用；建议 Hook `AvrcpMessageHandler.handleMessage`，在媒体会话为 PLAYING 时把 `MSG_SET_A2DP_AUDIO_STATE(18)` 的 `msg.arg1` 修正为 `STATE_PLAYING(10)`，不改 vdex。详细步骤与源码依据见 `docs/SOURCE_RESEARCH.md`。
-2. Frida 方案可行但当前未安装 frida-server，需额外下载 arm64 server 并验证。
-3. 源码重编译方案：已找到 Android 9 pie 分支的 Qualcomm `Avrcp_ext.java`（aosp-caf-upstream 镜像），但本机是 MIUI 定制版，仍需完整源码与构建环境；详见 `docs/SOURCE_RESEARCH.md`。
-4. 任何新方案上线前必须做**至少 10 分钟真机压力测试**（反复播放/停止、切换应用），确认无 tombstone、蓝牙不重启。
+1. **优先：运行时 Hook（LSPosed 模块或 Frida），不改 vdex。** 只读调试 Hook 已验证可行，切入点与源码一致；实测确认 `mA2dpState` 恒为 11 是根因。修正需以 MediaSession `playState` / `isMusicActive()` 为准。具体写入点与步骤见 `docs/HOOK_VERIFICATION.md`。
+2. 源码重编译方案：已找到 Android 9 pie 分支的 Qualcomm `Avrcp_ext.java`（aosp-caf-upstream 镜像），但本机是 MIUI 定制版，仍需完整源码与构建环境；详见 `docs/SOURCE_RESEARCH.md`。
+3. 任何新方案上线前必须做**至少 10 分钟真机压力测试**（反复播放/停止、切换应用），确认无 tombstone、蓝牙不重启；并保留一键禁用 Hook 的回滚路径。
 
 ## 版本管理
 
