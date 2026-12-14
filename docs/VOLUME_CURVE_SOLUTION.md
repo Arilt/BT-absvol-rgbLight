@@ -89,38 +89,49 @@ getStreamVolumeDb(3, 8, 2=SPEAKER)   = -17.15 dB
 
 ## 5. 采用的改法
 
-只替换 `AUDIO_STREAM_MUSIC` + `DEVICE_CATEGORY_HEADSET` 一条曲线：
+只替换 `AUDIO_STREAM_MUSIC` + `DEVICE_CATEGORY_HEADSET`（以及同值的 `EXT_MEDIA`）一条曲线：
 
 ```xml
 <volume stream="AUDIO_STREAM_MUSIC" deviceCategory="DEVICE_CATEGORY_HEADSET">
-    <point>1,-2000</point>
+    <point>1,-900</point>
     <point>100,0</point>
 </volume>
 ```
 
-把衰减范围从 `-71.5 dB ~ 0 dB` 压缩到 `-20 dB ~ 0 dB`，档位间距变小但依然可调。
+首点取 `-900 mB` 是**实测倒推**的结果，不是随手拍的：
 
-改后实测：
+- 第 1 档曾用 `-2000`，实测 **-18.85 dB，灯不亮**（用户现场确认）
+- 旧原厂曲线第 12 档 **-11.1 dB，灯亮**
+- ⇒ 灯的门槛落在 **-19 ~ -11 dB** 之间，第 1 档必须高于它
+- 取 `-900 mB` 后第 1 档实测 **-8.55 dB**，比已知能亮的 -11.1 dB 高 2.55 dB
 
-| 档位 | 原增益 | 新增益 |
-| --- | --- | --- |
-| 1 | -65.6 dB | -19.0 dB |
-| 4 | -42.0 dB | -14.9 dB |
-| 8 | -26.5 dB | **-9.5 dB** |
-| 12 | -11.1 dB | -4.0 dB |
-| 15 | 0 dB | 0 dB |
+改后实测（`getStreamVolumeDb(3, idx, 8)`）：
 
-第 8 档 -9.5 dB 已高于此前验证"灯亮"的第 12 档（-11.1 dB），因此灯效应有保障。
+| 档位 | 原厂增益 | v1.2.0（-2000） | v1.2.1（-900） |
+| --- | --- | --- | --- |
+| 1 | -65.6 dB | -19.0 dB（灯灭） | **-8.55 dB** |
+| 4 | -42.0 dB | -14.9 dB | -6.73 dB |
+| 8 | -26.5 dB | -9.5 dB | -4.27 dB |
+| 12 | -11.1 dB | -4.0 dB | -1.82 dB |
+| 15 | 0 dB | 0 dB | 0 dB |
+
+代价是动态范围从 20 dB 收窄到 **8.55 dB**：手机音量键 1→15 全程只差 8.5 dB，
+响度主要靠音箱自己的旋钮调。这是"任意档位灯都亮"的必然取舍——
+灯的门槛是固定的，要所有档位都在门槛之上，整条曲线就只能在门槛与 0 dB 之间。
 
 配置在 `/vendor/etc/audio_policy_volumes.xml`，改完需重启 `audioserver`。
+曲线由 `scripts/audio/make_bt_curve.py --atten-mb <值>` 生成，便于微调。
 
 ## 6. 副作用与边界
 
 1. **有线耳机同样受影响**——因为 A2DP 与有线耳机共用 `DEVICE_CATEGORY_HEADSET`。
-   低档位会比以前响。扬声器、通话音量（`AUDIO_STREAM_BLUETOOTH_SCO` 等）不受影响，
-   已实测 `speaker idx8 = -17.15 dB` 保持原值。
-2. **最小音量变响**：第 1 档从 -65.6 dB 抬到 -19.0 dB。若觉得仍偏响，可在音箱侧调小。
-3. 若发现最轻档仍点亮不了灯，把 `1,-2000` 改成 `1,-1600` 再试一次。
+   低档位会比以前响，且可用动态范围同样收窄到 8.55 dB。扬声器、通话音量
+   （`AUDIO_STREAM_BLUETOOTH_SCO` 等）不受影响，已实测 `speaker idx5 = -26.70 dB` 保持原值。
+2. **最小音量明显变响**：第 1 档从 -65.6 dB 抬到 -8.55 dB，几乎等于满幅。
+   响度请用音箱侧旋钮控制，手机侧只当"开关"用。
+3. 若仍有个别档位点不亮（曲目本身动态小、音箱旋钮更小时可能发生），
+   把首点继续抬高：`python scripts/audio/make_bt_curve.py --atten-mb -600`，
+   第 1 档将变为 -5.7 dB。
 4. 若希望"只影响蓝牙、不影响有线耳机"，需要做按设备类型分流的运行时 Hook，
    属于进阶方案，本次未做。
 
@@ -160,7 +171,13 @@ bash scripts/audio/rollback.sh SERIAL01
 # 看某档位实际送出的电平
 # （经 Frida 调 AudioManager.getStreamVolumeDb(3, index, 8)）
 
-# 直接看曲线是否已生效
-adb -s SERIAL01 shell 'su -c "grep -c \"point>1,-2000\" /vendor/etc/audio_policy_volumes.xml"'
+# 直接看曲线是否已生效（AudioPolicyManager 已解析的值，最权威）
+adb -s SERIAL01 shell 'dumpsys media.audio_policy | sed -n "/AUDIO_STREAM_MUSIC (03)/,/ALARM/p"'
+
+# 不重启也能看到"当前实际施加"的每路流增益
+adb -s SERIAL01 shell 'dumpsys media.audio_flinger | grep -m3 "Stream volumes in dB"'
+
+# 重新生成一条曲线（首点 -900 mB）
+python scripts/audio/make_bt_curve.py --atten-mb -900
 # 期望 2（HEADSET + EXT_MEDIA 两条）
 ```

@@ -20,12 +20,15 @@ echo "== 设备 $DEV =="
 adb -s "$DEV" shell 'su -c id' | grep -q "uid=0" || { echo "需要 root"; exit 1; }
 
 echo "== 推送配置 =="
+# 旧配置已被 bind mount 占住（busy），先卸载再覆盖；文件也可能归 root，需 su 删除
+adb -s "$DEV" shell "su -c 'nsenter -t 1 -m -- umount $TARGET 2>/dev/null; nsenter -t 1 -m -- umount -l $TARGET 2>/dev/null; rm -f $TMP; true'"
 adb -s "$DEV" push "$(winpath "$SRC")" "$TMP" >/dev/null
 adb -s "$DEV" shell "su -c 'chmod 644 $TMP; chown root:root $TMP; chcon u:object_r:vendor_configs_file:s0 $TMP'"
 
 echo "== 挂载到 init 命名空间 =="
 adb -s "$DEV" shell "su -c 'nsenter -t 1 -m -- mount --bind $TMP $TARGET'"
-adb -s "$DEV" shell "su -c 'nsenter -t 1 -m -- grep -c \"point>1,-2000\" $TARGET'" | tr -d '\r' | sed 's/^/  匹配曲线点数: /'
+adb -s "$DEV" shell "su -c 'grep -c \"lamp detection threshold\" $TARGET'" | tr -d '\r' | sed 's/^/  新曲线标记命中: /'
+adb -s "$DEV" shell "su -c 'grep -A4 \"lamp detection threshold\" $TARGET | grep \"<point>\"'" | tr -d '\r' | sed 's/^/  曲线点: /'
 
 echo "== 重启 audioserver =="
 adb -s "$DEV" shell 'su -c "killall audioserver"' || true
