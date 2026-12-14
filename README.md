@@ -17,12 +17,13 @@
 ├── VERSION                       当前版本
 ├── docs/
 │   ├── ROOT_CAUSE_ANALYSIS.md    根因与修复策略
-│   ├── RESTORE_GUIDE.md          回滚指南
+│   ├── BACKUP_GUIDE.md           一键备份脚本使用说明（本地敏感数据）
+│   ├── RESTORE_GUIDE.md          恢复/回滚指南
 │   └── VERIFICATION.md           修复后验证清单
 ├── patches/
 │   └── v1.0.0/
 │       └── avrcp_light_fix.patch 源码级补丁（说明用）
-├── backup/
+├── backup/                       本地备份，已被 .gitignore 忽略，不纳入版本控制
 │   └── SERIAL01/
 │       └── 20261214-085058/      修复前完整蓝牙备份（含 sha256sums.txt / MANIFEST.md）
 ├── modules/
@@ -30,6 +31,8 @@
 │       ├── work/                 原始/ patched vdex 与 odex，便于审计
 │       └── sha256.txt            补丁文件校验值
 └── scripts/
+    ├── backup_bluetooth.sh       一键备份手机蓝牙（需 root，电脑侧运行）
+    ├── backup_bluetooth.bat      Windows 双击启动器
     ├── apply_fix.sh              手机端应用补丁（需 root）
     ├── rollback.sh               手机端回滚（需 root）
     └── verify_fix.sh             只读验证
@@ -54,6 +57,22 @@
 - 仍需用户在物理音箱上最终确认播放中灯光进入律动、停止后恢复默认。
 - 修复前完整备份与校验清单：`backup/SERIAL01/20261214-085058/`。
 - 回滚：执行 `scripts/rollback.sh` 或按 `docs/RESTORE_GUIDE.md` 恢复。
+
+## 本地备份（不纳入版本控制）
+
+`backup/` 含配对密钥、设备地址、MAC 与系统设置等敏感信息，已加入 `.gitignore`，并从 Git 历史中清除；本地文件仍保留，可随时用于恢复。
+
+一键备份（需手机 shell 已 root、电脑已装 adb）：
+
+```bash
+# Git Bash / Linux / macOS：自动识别唯一在线设备
+bash scripts/backup_bluetooth.sh
+
+# 指定设备与输出目录
+bash scripts/backup_bluetooth.sh SERIAL01 ./backup
+```
+
+Windows 用户可直接双击 `scripts/backup_bluetooth.bat`。脚本会采集蓝牙系统文件、配对数据、设置与诊断信息，校验归档完整性并生成 `sha256sums.txt` / `MANIFEST.md`。详细说明见 `docs/BACKUP_GUIDE.md`，恢复步骤见 `docs/RESTORE_GUIDE.md`。
 
 ## 两种修复方式
 
@@ -81,3 +100,4 @@ MSYS_NO_PATHCONV=1 adb -s SERIAL01 reboot
 - 目录按 `版本` + `设备/时间戳` 分层，避免覆盖历史备份。
 - 每次修改需更新 `CHANGELOG.md` 与 `VERSION`。
 - 所有备份均带 SHA-256 清单；修复脚本写回前后均校验哈希。
+- `backup/` 只在本地留存且被 Git 忽略；如需版本化，只允许提交整理后的说明文档，不得提交 tar 包、settings、getprop 或 dumps 文件。

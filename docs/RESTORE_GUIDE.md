@@ -1,6 +1,8 @@
 # 恢复指南
 
-备份目录：`backup/SERIAL01/20261214-085058/`
+备份目录：`backup/SERIAL01/20261214-085058/`（本地敏感数据，已被 Git 忽略）。
+
+新备份可通过 `scripts/backup_bluetooth.sh` 一键生成，格式与目录说明见 `docs/BACKUP_GUIDE.md`。恢复时请把下文路径替换为实际备份目录。
 
 ## 1. 校验备份
 

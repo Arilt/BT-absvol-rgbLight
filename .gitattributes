@@ -1,5 +1,6 @@
 * text=auto eol=lf
 *.sh text eol=lf
+*.bat text eol=crlf
 *.tar.gz binary
 *.apk binary
 *.odex binary
