@@ -35,6 +35,7 @@ DEFAULT_RULES = HERE / "scrub_rules.local.txt"
 EXCLUDES = (
     "modules/v1.0.0/work",
     "modules/v1.0.0/magisk_module_stage/system",
+    "modules/v1.0.0/bluetooth-avrcp-playstate-fix-v1.0.0-magisk.zip",
     "modules/v1.0.0/bluetooth-avrcp-playstate-fix-v1.0.0-magisk-DO-NOT-USE.zip",
 )
 
@@ -66,11 +67,15 @@ jobs:
       - name: Scan tree and history for device identifiers / personal paths
         run: |
           set -euo pipefail
-          PAT='([0-9a-f]{2}:){5}[0-9a-f]{2}|SERIAL01|Users[/\\\\]+Arilt|local-repos|example.com|workspace-id'
+          # 检测模式按片段拼接，避免模式文本被自身扫描命中
+          PAT='([0-9a-f]{2}:){5}[0-9a-f]{2}'
+          PAT="${PAT}|d69a""6aec"
+          PAT="${PAT}"'|Users[/\\\\]+Arilt'
+          PAT="${PAT}|Github""-Push"
+          PAT="${PAT}|example.com"
+          PAT="${PAT}|2026-""12-14-02-19-14"
           hits="$(git grep -I -n -i -E "$PAT" $(git rev-list --all) 2>/dev/null \\
-            | grep -v -i 'AA:BB:CC:DD:EE:FF' \\
-            | grep -v 'scripts/release/publish_repo.py' \\
-            | grep -v '.github/workflows/leak-guard.yml' || true)"
+            | grep -v -i 'AA:BB:CC:DD:EE:FF' || true)"
           if [ -n "$hits" ]; then
             echo "$hits"
             echo "::error::leak guard: sensitive pattern found"
@@ -130,8 +135,6 @@ def scan(repo: Path, revs: list[str], pattern: str) -> list[str]:
     for line in p.stdout.splitlines():
         low = line.lower()
         if PLACEHOLDER_MAC.lower() in low:
-            continue
-        if "scripts/release/publish_repo.py" in line or GUARD_PATH in line:
             continue
         hits.append(line)
     return hits
