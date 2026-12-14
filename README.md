@@ -1,3 +1,62 @@
-# 修复蓝牙播放状态判定
+# BT-absvol-rgbLight
 
-使用 小米 Note 3 的蓝牙传输音乐至有音乐律动的 蓝牙RGB音箱 或 蓝牙RGB灯带 上时，灯带直接无任何亮光。但其他设备连接时，RGB灯光能够跟随节奏正常律动。
+修复小米 Note 3（`SERIAL01`）通过蓝牙向 RGB 音箱/灯带播放音乐时，灯光熄灭而不进入音乐律动的问题。
+
+## 问题与根因
+
+- 现象：蓝牙音乐传输正常，但播放中灯带完全熄灭；停止播放后恢复默认灯效。其他手机连接同一音箱可正常律动。
+- 根因：手机蓝牙 AVRCP 模块 `Avrcp_ext.updateCurrentMediaState()` 把“A2DP 音频状态必须为 `STATE_PLAYING`”作为播放状态的前置条件。播放开始时 MediaSession 先进入 `PLAYING`，A2DP 状态回调晚到，导致手机向音箱误报 `PLAYSTATUS_PAUSED(2)`，音箱退出律动。
+- 详细证据与字节码补丁说明见 `docs/ROOT_CAUSE_ANALYSIS.md`。
+
+## 目录结构
+
+```text
+.
+├── README.md                     本文件
+├── CHANGELOG.md                  版本变更记录
+├── VERSION                       当前版本
+├── docs/
+│   ├── ROOT_CAUSE_ANALYSIS.md    根因与修复策略
+│   ├── RESTORE_GUIDE.md          回滚指南
+│   └── VERIFICATION.md           修复后验证清单
+├── patches/
+│   └── v1.0.0/
+│       └── avrcp_light_fix.patch 源码级补丁（说明用）
+├── backup/
+│   └── SERIAL01/
+│       └── 20261214-085058/      修复前完整蓝牙备份（含 sha256sums.txt / MANIFEST.md）
+├── modules/
+│   └── v1.0.0/
+│       ├── work/                 原始/ patched vdex 与 odex，便于审计
+│       └── sha256.txt            补丁文件校验值
+└── scripts/
+    ├── apply_fix.sh              手机端应用补丁（需 root）
+    ├── rollback.sh               手机端回滚（需 root）
+    └── verify_fix.sh             只读验证
+```
+
+## 当前状态
+
+- `v1.0.0`：已完成根因定位、源码级补丁、二进制最小补丁生成和修复前完整备份。
+- **修复尚未应用**：等待用户明确确认后才执行 `scripts/apply_fix.sh`，届时会重启手机并验证。
+- 备份校验：`backup/SERIAL01/20261214-085058/sha256sums.txt`。
+
+## 应用修复（需用户确认后执行）
+
+1. 推送补丁 vdex 与脚本到手机：
+
+   ```bash
+   MSYS_NO_PATHCONV=1 adb -s SERIAL01 push modules/v1.0.0/work/Bluetooth.vdex.patched /data/local/tmp/Bluetooth.vdex.patched
+   MSYS_NO_PATHCONV=1 adb -s SERIAL01 push scripts/apply_fix.sh /data/local/tmp/apply_fix.sh
+   MSYS_NO_PATHCONV=1 adb -s SERIAL01 shell 'su -c "sh /data/local/tmp/apply_fix.sh"'
+   MSYS_NO_PATHCONV=1 adb -s SERIAL01 reboot
+   ```
+
+2. 按 `docs/VERIFICATION.md` 验证播放状态与灯光。
+3. 异常时按 `docs/RESTORE_GUIDE.md` 回滚，或执行 `scripts/rollback.sh`。
+
+## 版本管理
+
+- 目录按 `版本` + `设备/时间戳` 分层，避免覆盖历史备份。
+- 每次修改需更新 `CHANGELOG.md` 与 `VERSION`。
+- 所有备份均带 SHA-256 清单；修复脚本写回前后均校验哈希。

@@ -1,0 +1,31 @@
+--- a/src/com/android/bluetooth/avrcp/Avrcp_ext.java
++++ b/src/com/android/bluetooth/avrcp/Avrcp_ext.java
+@@ -updateCurrentMediaState(BluetoothDevice device)
+         byte playState = getBluetoothPlayState(mPlaybackState);
+         boolean isPlaying;
+         if (playState == PlayStatus.PLAYING) {
+-            isPlaying = (mA2dpState == BluetoothA2dp.STATE_PLAYING);
++            // 修复：MediaSession 已处于 PLAYING 时直接认定播放中。
++            // 原逻辑要求 mA2dpState 同时为 STATE_PLAYING(10)，但播放开始时
++            // MSG_SET_A2DP_AUDIO_STATE(10) 回调晚到，导致误报 PAUSED(2)，
++            // 音箱因此退出音乐律动灯效。
++            isPlaying = true;
+         } else {
++            // 保留车机场景兜底：A2DP 正在播放且确有音频输出时视为播放中。
+             isPlaying = (mA2dpState == BluetoothA2dp.STATE_PLAYING)
+                     && mAudioManager.isMusicActive();
+         }
+
+说明：
+- 该源码补丁对应二进制最小改动：
+  Bluetooth.vdex 偏移 0x18BE1E 的 8 字节
+  原：e3 19 d4 00 33 a9 05 00
+      iget-quick v9, v1, offset@212
+      if-ne v9, v10, +5
+  新：12 19 28 03 00 00 00 00
+      const/4 v9, #+1
+      goto +3
+      nop
+      nop
+- 效果：进入 playState==PLAYING 分支后直接置 isPlaying=true，跳到 move v0,v9。
+- 不改动 else 分支，保留原有 A2DP + isMusicActive 兜底。
