@@ -6,3 +6,8 @@
 *.bak
 .DS_Store
 Thumbs.db
+
+# 持久化模块的构建产物、本地工作目录与签名密钥（产物可由 scripts/persist 重建）
+/build/
+/work/
+/signing/

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">蓝牙绝对音量持久化</string>
+    <string name="xposed_description">强制蓝牙 AVRCP 绝对音量（需配合 Magisk 原生补丁 bt_absvol_persist）：手机音量键直接调蓝牙音箱，PCM 保持满幅、律动灯常亮。作用域：蓝牙（com.android.bluetooth）。</string>
+</resources>

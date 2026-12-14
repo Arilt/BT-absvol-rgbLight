@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 作用域只勾选系统蓝牙进程 -->
+    <string-array name="xposed_scope">
+        <item>com.android.bluetooth</item>
+    </string-array>
+</resources>

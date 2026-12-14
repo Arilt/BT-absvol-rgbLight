@@ -1,0 +1,6 @@
+id=bt_absvol_persist
+name=BT AVRCP Absolute Volume (persist)
+version=v1.4.0
+versionCode=10400
+author=Arilt
+description=把 /system/lib64/libbluetooth_qti.so 里 AVRCP peer_features(0x201) 的校验分支打平（b.ne→NOP），让手机对缺少绝对音量特性位的音箱（如 KUANGXIANG K3）也走 AVRCP 绝对音量。需配合 LSPosed 模块 io.github.arlilt.btabsvol 使用。仅覆盖挂载、不改真实系统分区，卸载本模块并重启即可完全还原。

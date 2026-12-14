@@ -1,5 +1,38 @@
 # CHANGELOG
 
+## v1.4.0 — 2026-12-14（持久化：Magisk 原生补丁 + LSPosed Java Hook，重启自动生效）
+
+### Added
+
+- `magisk/bt-absvol-persist/`：Magisk 模块模板（`module.prop` / `customize.sh` / `post-fs-data.sh`）。
+- `xposed/bt-absvol-hook/`：LSPosed 模块源码（旧版 Xposed API 82，`AbsVolHook`），无 Gradle 构建。
+- `scripts/persist/build_magisk_module.py`：由原厂库生成补丁库并打 Magisk 模块 zip（三重校验、可复现）。
+- `scripts/persist/build_xposed_module.py`：`aapt2 + javac + d8 + zipalign + apksigner` 一键构建 APK。
+- `scripts/persist/persist_ctl.py`：`backup / build / install / uninstall / status`；
+  自动写入 LSPosed 配置库（`modules` / `modules_state.enabled=1` / `scope=com.android.bluetooth`）。
+- `docs/PERSISTENCE_SOLUTION.md`：架构、补丁细节、构建工具链、验证记录、风险边界、备份/还原判断。
+
+### Changed
+
+- native 侧持久化：把 `libbluetooth_qti.so` 文件偏移 `0xFC1DC` 的 `b.ne`（`0x54000341`）打平成 `NOP`（`0xD503201F`），
+  `0x201` 校验分支永不跳转；补丁库 sha256 `54dd6fd3…2b16`，挂载后属主/权限/SELinux 上下文与原厂一致（`root:root 0644 u:object_r:system_file:s0`）。
+- Java 侧持久化：hook `Avrcp_ext` 构造（0.6s 后首次 + 每 1s 复查）与 `setAbsVolumeFlag`（after 立即补回），
+  覆盖 `mFeatures |= 0x02`、`isAbsoluteVolumeSupportingDevice = true`、音量初值 `-1 → 0x40`、`avrcpSupportsAbsoluteVolume(addr, true)`。
+- 快照备份：`backup/persist/` 保存原厂库 + LSPosed 配置库快照 + `manifest.json`（不入 Git）。
+
+### Verified
+
+- 重启后 `bt_absvol_persist` 已挂载、挂载库 sha256 = patched、LSPosed 配置三行就位、`mAvrcpAbsVolSupported=true`。
+- 不跑任何 Frida 补丁：`setVolumeNative(68/111/94) -> true`，对应 `volumeChangeRequestFromNative` 回传；`Abs Vol not supported` 日志计数 0。
+- `killall com.android.bluetooth` 后自动重连并自愈（重新注入 + 补回 + 通知）。
+- `uninstall --reboot` 实测还原：库哈希回原厂 `a45482b7…fb07cb`、模块/APK/配置行清零、`mAvrcpAbsVolSupported=false`；随后 `install --reboot` 恢复。
+
+### Notes
+
+- 仅改 64 位库（蓝牙进程为 64 位）；补丁对全部 A2DP 设备生效（与 Frida 版一致，不按 MAC 过滤）。
+- 真实系统分区未改，卸载两个模块并重启即还原；系统 OTA 前建议先卸载。
+- 持久化生效期间无需再运行 `scripts/frida/native_absvol_patch.py`。
+
 ## v1.3.0 — 2026-12-14（打通 AVRCP 绝对音量：手机音量键直控音箱，灯常亮）
 
 ### Added

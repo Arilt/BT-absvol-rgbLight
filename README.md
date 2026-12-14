@@ -13,6 +13,12 @@
 > 运行时补上该位后 `setVolumeNative()` 成功、音箱音量随手机音量变化，PCM 保持满幅故律动灯常亮。
 > 用户已现场确认。当前仅运行时生效（Frida），持久化待定。
 
+> **v1.4.0（持久化完成）**：`docs/PERSISTENCE_SOLUTION.md` —— **Magisk 模块** `bt_absvol_persist`
+> 覆盖挂载打了 4 字节补丁的 `libbluetooth_qti.so`（`0xFC1DC` 的 `b.ne`→`NOP`）；**LSPosed 模块**
+> `io.github.arlilt.btabsvol` 在蓝牙进程里 hook `Avrcp_ext` 强开绝对音量并每秒自愈。
+> 重启、蓝牙进程重启、断连重连后均自动生效，`setVolumeNative` 恒返回 `true`、音箱回传音量；
+> 卸载两个模块并重启即完全还原（已实测）。日常无需再跑 Frida 脚本。
+
 ## 问题与根因
 
 - 现象：蓝牙音乐传输正常，但播放中灯带完全熄灭；停止播放后恢复默认灯效。其他手机连接同一音箱可正常律动。
@@ -24,7 +30,7 @@
   - 关键发现：这台 MIUI 把 `AUDIO_DEVICE_OUT_BLUETOOTH_A2DP` 归入 `DEVICE_CATEGORY_HEADSET`（与 AOSP 一致），所以只改 `EXT_MEDIA` 无效（已实测），必须改 `HEADSET` 那条。
   - 代价：有线耳机低档位也会变响（共用同一 device category）；扬声器与通话音量不受影响。
   - 一键应用/回滚见 `scripts/audio/`，细节见 `docs/VOLUME_CURVE_SOLUTION.md`。
-- 「启用 AVRCP 绝对音量」已被证伪：音箱 SDP 只申报 `features=1`（无 `0x02`），且 native `set_volume_sho_mcast` 会二次拦截，Java 层强开无效。证据见 `docs/VOLUME_CURVE_SOLUTION.md` 第 2 节。
+- 「启用 AVRCP 绝对音量」曾被认为不可行（音箱 SDP 只申报 `features=1`，native 会二次拦截）；**v1.3.0 已推翻**：两侧都放行后完全可用，见 `docs/ABS_VOLUME_SOLUTION.md`；v1.4.0 起由 Magisk + LSPosed 持久化，见 `docs/PERSISTENCE_SOLUTION.md`。
 - 已作废：`docs/ROOT_CAUSE_ANALYSIS.md` 的 vdex 字节码补丁方案（会导致蓝牙无限重启）；`docs/HOOK_VERIFICATION.md` 中断连状态下的观测。
 
 ## 目录结构
@@ -35,7 +41,9 @@
 ├── CHANGELOG.md                  版本变更记录
 ├── VERSION                       当前版本
 ├── docs/
-│   ├── VOLUME_CURVE_SOLUTION.md  ★ v1.2.0 方案：重写音量曲线，任意音量都点亮律动
+│   ├── PERSISTENCE_SOLUTION.md   ★ v1.4.0 持久化：Magisk（native）+ LSPosed（Java）、备份/还原判断与实测
+│   ├── ABS_VOLUME_SOLUTION.md    ★ v1.3.0 方案：打通 AVRCP 绝对音量的定位/修复/验证
+│   ├── VOLUME_CURVE_SOLUTION.md  v1.2.0 方案：重写音量曲线（已撤回，仅存档）
 │   ├── VOLUME_ROOT_CAUSE.md      ★ 根因定论：媒体音量过低导致 PCM 幅度不足
 │   ├── ROOT_CAUSE_ANALYSIS.md    早期 AVRCP 假设与 vdex 补丁（已作废，仅存档）
 │   ├── SOURCE_RESEARCH.md        Hook 环境评估与 Qualcomm/AOSP 源码检索结果
@@ -47,6 +55,15 @@
 │   └── audio/
 │       ├── audio_policy_volumes.bt-curve.xml   新曲线（已应用）
 │       └── audio_policy_volumes.stock.xml      原厂曲线（回滚用）
+├── magisk/
+│   └── bt-absvol-persist/        v1.4.0 Magisk 模块模板（module.prop / customize.sh / post-fs-data.sh）
+├── xposed/
+│   └── bt-absvol-hook/           v1.4.0 LSPosed 模块源码（AndroidManifest / res / assets / AbsVolHook.java）
+├── scripts/persist/
+│   ├── build_magisk_module.py    由原厂库生成 b.ne→NOP 补丁并打 Magisk 模块 zip
+│   ├── build_xposed_module.py    无 Gradle 构建 LSPosed APK（aapt2/javac/d8/zipalign/apksigner）
+│   └── persist_ctl.py            backup / build / install / uninstall / status
+├── build/                        构建产物（已忽略，可由 scripts/persist 重建）
 ├── scripts/audio/
 │   ├── apply_volume_curve.sh     临时应用（bind mount，重启失效）
 │   ├── install_module.sh         持久化（Magisk 模块）
@@ -97,6 +114,23 @@
 - 之前的播放状态日志（`isPlaying = true` / `newPlayStatus:1`）发生在崩溃前的解释器路径，**不能证明补丁安全或灯光问题已解决**。
 - 修复前完整备份仍保留：`backup/SERIAL01/20261214-085058/`。
 - 如设备仍处于失效补丁状态：执行 `scripts/rollback.sh`，或按 `docs/RESTORE_GUIDE.md` 恢复。
+
+## 持久化（v1.4.0，当前生效中）
+
+| 侧 | 模块 | 关键改动 |
+| --- | --- | --- |
+| native | Magisk `bt_absvol_persist` | 覆盖挂载补丁版 `/system/lib64/libbluetooth_qti.so`：文件偏移 `0xFC1DC` 的 `b.ne`（`0x54000341`）→ `NOP`（`0xD503201F`） |
+| Java | LSPosed `io.github.arlilt.btabsvol` | hook `Avrcp_ext` 构造与 `setAbsVolumeFlag`：`mFeatures \|= 0x02`、`isAbsoluteVolumeSupportingDevice = true`、`mAudioManager.avrcpSupportsAbsoluteVolume(addr, true)`，每秒复查自愈 |
+
+- 真实系统分区未被修改（Magisk 只做挂载覆盖、LSPosed 只是运行时注入），卸载即还原。
+- 本轮实测：重启后自动生效（`mAvrcpAbsVolSupported=true`、`setVolumeNative(68/111/94) -> true` 且音箱回传）；杀蓝牙进程重连后自愈；`uninstall --reboot` 后库哈希回到原厂 `a45482b7…fb07cb` 且配置行清零，再 `install --reboot` 恢复。
+- **备份与还原的判断**：还原脚本**必须**（已提供 `uninstall`，且不依赖备份内容）；备份脚本**需要但定位是快照**（原厂库始终在系统里，不需要靠备份写回；快照对象是唯一被真正写入的 LSPosed 配置库，外加原厂库副本和模块清单）。详见 `docs/PERSISTENCE_SOLUTION.md` 第 7 节。
+
+```bash
+python scripts/persist/persist_ctl.py status            # 只读体检
+python scripts/persist/persist_ctl.py uninstall --reboot # 一键卸载还原并重启
+python scripts/persist/persist_ctl.py install --reboot   # 重新安装并重启
+```
 
 ## 本地备份（不纳入版本控制）
 

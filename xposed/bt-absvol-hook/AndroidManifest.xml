@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  LSPosed 模块清单（旧版 Xposed API 82，LSPosed 2.x 兼容）。
+  需要配合 Magisk 模块 bt_absvol_persist（把 libbluetooth_qti.so 的 peer_features 校验打平）
+  一起使用，两侧缺一不可：
+    · native 侧放行 → set_volume 不再报 "Abs Vol not supported"
+    · Java 侧强开   → AudioService 认为走 AVRCP，停止软件衰减 PCM，音量键改调音箱
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="io.github.arlilt.btabsvol"
+    android:versionCode="1"
+    android:versionName="1.0.0">
+
+    <uses-sdk
+        android:minSdkVersion="28"
+        android:targetSdkVersion="28" />
+
+    <application
+        android:allowBackup="false"
+        android:description="@string/xposed_description"
+        android:hasCode="true"
+        android:label="@string/app_name">
+
+        <!-- 旧版 Xposed 模块声明，LSPosed 据此识别 -->
+        <meta-data
+            android:name="xposedmodule"
+            android:value="true" />
+        <meta-data
+            android:name="xposeddescription"
+            android:value="@string/xposed_description" />
+        <meta-data
+            android:name="xposedminversion"
+            android:value="82" />
+        <!-- LSPosed 推荐的默认作用域（仍需在管理器里启用模块） -->
+        <meta-data
+            android:name="xposedscope"
+            android:resource="@array/xposed_scope" />
+    </application>
+</manifest>

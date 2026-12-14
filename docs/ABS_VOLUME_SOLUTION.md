@@ -1,7 +1,7 @@
-# 方案：让 AVRCP 绝对音量真正生效（已验证，运行时生效）
+# 方案：让 AVRCP 绝对音量真正生效（已验证，运行时生效 → v1.4.0 已持久化）
 
 日期：2026-12-14
-状态：**运行时验证通过**（用户现场确认：手机音量键可直接调音箱、律动灯正常）
+状态：**运行时验证通过**（用户现场确认：手机音量键可直接调音箱、律动灯正常）；**v1.4.0 已用 Magisk + LSPosed 持久化**（见 `PERSISTENCE_SOLUTION.md`）
 设备：小米 Note 3（`SERIAL01`），Android 9 / MIUI，KUANGXIANG K3 音箱（`AA:BB:CC:DD:EE:FF`）
 
 ## 1. 要解决的问题
@@ -70,12 +70,8 @@
 
 - **仅运行时生效**：Frida 一断（或蓝牙进程重启）即恢复原状。
 - **每次连接需重新施加**：`peer_features` 在 SDP 协商时写入。
-- 持久化尚未做，可选路径：
-  - **A. LSPosed 模块**（设备已装 LSPosed v2.2.0）：Java 侧 hook 好写；
-    native 侧需 inline hook 或改 `.so`。本机无 JDK / Android SDK，需先下载工具链。
-  - **B. Magisk 覆盖 `libbluetooth_qti.so`**：把 `+fc1dc` 的 `b.ne` 打平成 NOP。
-    只解决 native 侧，Java 侧仍需 A。改系统库有风险，需备份 + 可回滚。
-  - **C. 脚本按需开启**：不持久，但零改动，随时 `python scripts/frida/native_absvol_patch.py`。
+- **持久化已落地（v1.4.0）**：本节的 A、B 两条路径已分别做成 Magisk 模块 `bt_absvol_persist`（native `b.ne`→NOP）与 LSPosed 模块 `io.github.arlilt.btabsvol`（Java 侧强开 + 自愈），重启后自动生效，无需再跑 Frida 脚本。详见 `docs/PERSISTENCE_SOLUTION.md`。
+- 下面第 7 节的 Frida 脚本仍保留，用于演示/排障/临时开关（持久化生效期间不要叠加运行）。
 
 ## 7. 使用方式（脚本按需开启）
 
@@ -108,3 +104,6 @@ python scripts/frida/native_absvol_patch.py --revert
 | `scripts/frida/trace_volume_senders.py` | 播放时监视有无音量下发调用（证明手机没发） |
 | `scripts/frida/hfp_volume.py` | 走 HFP `+VGS` 的实验（已验证音箱不响应） |
 | `scripts/frida/find_peer_features.py` | 在模块可写段里按 MAC 找 RCB 结构（侦察） |
+| `scripts/persist/build_magisk_module.py` | v1.4.0：由原厂库生成打了 `b.ne→NOP` 补丁的 Magisk 模块 zip |
+| `scripts/persist/build_xposed_module.py` | v1.4.0：无 Gradle 构建 LSPosed 模块 APK（aapt2 + javac + d8 + apksigner） |
+| `scripts/persist/persist_ctl.py` | v1.4.0：备份 / 安装（含写 LSPosed 配置）/ 卸载还原 / 状态检查 |
