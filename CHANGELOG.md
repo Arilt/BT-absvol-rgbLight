@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## v1.4.4 — 2026-12-14（整理对外文档与版本记录）
+
+### Changed
+
+- 统一文档与脚本中的项目名称引用：
+  README 标题、`docs/PUBLISH_GUIDE.md` 中的示例路径与仓库地址、`scripts/audio/install_module.sh` 的 `author=`、`scripts/release/publish_repo.py` 用法示例。
+- 统一文档中的项目名称引用。
+- 仅保留对外发布所需的目录结构。
+
 ## v1.4.3 — 2026-12-14（MIT 许可 + 对外 README 与免责声明）
 
 ### Added
