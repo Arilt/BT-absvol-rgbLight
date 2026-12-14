@@ -125,3 +125,33 @@ adb -s SERIAL01 shell 'media volume --stream 3 --set 15'
 - `logs/avrcp_retest_with_speaker_20261214.log`：连接状态下 90 秒只读 Hook（`what=18 arg1=10`、`isPlaying=true`、`newPlayStatus:1`）
 - `logs/avrcp_native_trace_20261214.log`：AVRCP 原生层全部交互
 - 灯光对照：索引 8 → 灭；索引 15 → 律动（连续两轮复现，用户现场确认）
+
+## 待查：播放瞬间音箱自身音量被顶到最大（HFP 音量同步嫌疑）
+
+**现象（用户现场描述）**：手机侧音量未变，但音箱自身的音量值从 `1` 被改成 `16`（该音箱共 16 级，
+即最大）。在音箱上手动按到 `1`，只要在手机端点一次播放，立刻变回 `16`。
+
+**已排除**：不是改音量曲线造成的。曲线只影响手机送出的 PCM 幅度（听感），
+不会改变音箱显示的音量档位；撤回曲线后该行为依旧。
+
+**最可能的成因：HFP `+VGS`（AG → HF 设置免提音量）**
+
+| 证据 | 含义 |
+| --- | --- |
+| `HeadsetService: mSpeakerVolume: 15`、`mMicVolume: 15` | 手机侧记住的免提音量是满档 15 |
+| `EVENT_TYPE_VOLUME_CHANGED[6] arg1=0 arg2=15`（连接瞬间两次） | 音箱上报自身音量为 15 |
+| 播放状态变化（`Received BluetoothA2dp Play State changed`）紧邻音频路由重建 | 每次播放都会重建路由，触发 HFP 重新同步音量 |
+| 无任何 `SetAbsoluteVolume` / `setVolumeNative` 日志；`mAvrcpAbsVolSupported=false` | AVRCP 绝对音量通道被关着，不可能是它 |
+
+免提音量 15 映射到该音箱的 16 级显示（VGS 0..15 ↔ 显示 1..16），与"变成 16"完全吻合。
+
+**验证方法（未执行，需用户同意）**：开启 `persist.bluetooth.btsnooplogmode=full` 抓 HCI，
+确认播放瞬间是否发出 `AT+VGS=15` / `+VGS=15`。
+
+**可行的收敛思路（均未实施）**：
+1. 把手机侧 HFP 免提音量调低后再播放，让同步出去的值本身不是满档；
+2. 在蓝牙栈侧拦截 AG 的 `+VGS` 下发（需 Hook，风险中等）；
+3. 让 AVRCP 绝对音量真正生效，由手机接管音箱音量（已被证伪：音箱 SDP 未申报 + native 拦截）。
+
+> 注：第 3 条与"灯常亮 + 能小声"的诉求是同一个解——衰减发生在音箱侧而非手机 PCM。
+> 这也是为什么改手机音量曲线注定解决不了原始问题。
