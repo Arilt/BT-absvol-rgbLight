@@ -1,0 +1,6 @@
+id=bluetooth_avrcp_playstate_fix
+name=BT AVRCP Playstate Fix
+version=v1.0.0
+versionCode=10000
+author=WorkBuddy
+description=Fix RGB light off during BT playback on SERIAL01 (Mi Note 3)

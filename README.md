@@ -52,19 +52,26 @@
 - **修复尚未应用**：等待用户明确确认后才执行 `scripts/apply_fix.sh`，届时会重启手机并验证。
 - 备份校验：`backup/SERIAL01/20261214-085058/sha256sums.txt`。
 
-## 应用修复（需用户确认后执行）
+## 两种修复方式
 
-1. 推送补丁 vdex 与脚本到手机：
+### 方式 1：Magisk 模块覆盖（备选）
 
-   ```bash
-   MSYS_NO_PATHCONV=1 adb -s SERIAL01 push modules/v1.0.0/work/Bluetooth.vdex.patched /data/local/tmp/Bluetooth.vdex.patched
-   MSYS_NO_PATHCONV=1 adb -s SERIAL01 push scripts/apply_fix.sh /data/local/tmp/apply_fix.sh
-   MSYS_NO_PATHCONV=1 adb -s SERIAL01 shell 'su -c "sh /data/local/tmp/apply_fix.sh"'
-   MSYS_NO_PATHCONV=1 adb -s SERIAL01 reboot
-   ```
+已生成：`modules/v1.0.0/bluetooth-avrcp-playstate-fix-v1.0.0-magisk.zip`。模块仅覆盖 `Bluetooth.vdex`，可通过 Magisk 安装，异常时禁用/删除模块即可回滚。
 
-2. 按 `docs/VERIFICATION.md` 验证播放状态与灯光。
-3. 异常时按 `docs/RESTORE_GUIDE.md` 回滚，或执行 `scripts/rollback.sh`。
+### 方式 2：直接替换重编译后的字节码（优先）
+
+`patches/v1.0.0/avrcp_light_fix.patch` 为源码级补丁；当前环境缺少完整 Bluetooth 应用源码与构建工具链，且设备上导出的 dex 为 cdex，无法直接重打包成 APK。因此按方式 2 的思路，直接替换已验证可解析的 patched `Bluetooth.vdex`（最小 8 字节改动），由 `scripts/apply_fix.sh` 完成哈希校验、写回、自动回滚保护和重启提示。
+
+执行命令：
+
+```bash
+MSYS_NO_PATHCONV=1 adb -s SERIAL01 push modules/v1.0.0/work/Bluetooth.vdex.patched /data/local/tmp/Bluetooth.vdex.patched
+MSYS_NO_PATHCONV=1 adb -s SERIAL01 push scripts/apply_fix.sh /data/local/tmp/apply_fix.sh
+MSYS_NO_PATHCONV=1 adb -s SERIAL01 shell 'su -c "sh /data/local/tmp/apply_fix.sh"'
+MSYS_NO_PATHCONV=1 adb -s SERIAL01 reboot
+```
+
+按 `docs/VERIFICATION.md` 验证播放状态与灯光；异常时按 `docs/RESTORE_GUIDE.md` 回滚，或执行 `scripts/rollback.sh`。
 
 ## 版本管理
 

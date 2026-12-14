@@ -18,6 +18,11 @@
 - 重写 `README.md`，补齐目录结构、当前状态、应用与回滚流程。
 - 补充修复前蓝牙版本信息：`com.android.bluetooth` versionCode=28 / versionName=9，Android 9（PKQ1.181007.001），及相关原生库与原始 vdex 哈希。
 
+### 修复方式
+
+- 方式 1（备选）：`modules/v1.0.0/bluetooth-avrcp-playstate-fix-v1.0.0-magisk.zip`，Magisk 模块覆盖 `Bluetooth.vdex`，可禁用模块回滚。
+- 方式 2（优先）：源码补丁 + 直接替换已验证的 patched `Bluetooth.vdex`。当前环境无完整源码与构建工具链，导出的 dex 为 cdex，无法重打包 APK；故采用直接替换重编译字节码的方式，写回脚本带哈希校验与自动回滚。
+
 ### Notes
 
 - 原始 `Bluetooth.vdex` SHA-256：`95fdc6f918631fc28645e4a7755b07a2cb8745b3239f15d953db73354e1b0dd2`
