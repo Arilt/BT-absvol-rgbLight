@@ -1,5 +1,30 @@
 # CHANGELOG
 
+## v1.1.0 — 2026-12-14（根因定论：媒体音量过低）
+
+### Added
+
+- 新增 `docs/VOLUME_ROOT_CAUSE.md`：在音箱**真实连接**状态下完成的根因定论。
+- 新增只读脚本 `scripts/frida/retest_with_speaker.py`、`scripts/frida/trace_avrcp_native.py`。
+- 新增日志 `logs/avrcp_retest_with_speaker_20261214.log`、`logs/avrcp_native_trace_20261214.log`。
+
+### Changed
+
+- **根因彻底更正**：灯灭不是 AVRCP 播放状态上报错误，而是**手机媒体音量过低导致 PCM 幅度不足**。
+  - 连接状态下实测：`what=18 arg1=10` 正常到达、`isPlaying = true`、`newPlayStatus:1`、`registerNotificationRspPlayStatusNative(1, 1, …)` 明确上报 PLAYING，音箱还主动重复注册。
+  - A2DP 输出线程有活动音轨（44100Hz/16bit/stereo、L/R 0 dB、持续写入），SBC 48k，SCO 未启用。
+  - 音量线性增益实测：索引 4 = 0.0079(-42.0dB)、8 = 0.0474(-26.5dB)、12 = 0.2783(-11.1dB)、15 = 1.0000(0dB)。
+  - 真机两轮复现：索引 8 → 灯灭；索引 15 → 灯律动。
+- 深层原因记录：`setAbsVolumeFlag = false`（伴随 `getVolume: Couldn't find volume preference`、`Invalid device index` 报错），手机未对该音箱启用 AVRCP 绝对音量，只能在软件侧衰减 PCM；音箱自身音量与 PCM 幅度独立，因此“听着够响但 PCM 很小”。
+- 推荐配置实测确认：手机媒体音量 15 + 音箱侧音量 6 → 灯正常律动且响度合适。
+- `docs/HOOK_VERIFICATION.md` 顶部补充“连接状态下定论”更正块，指向 `docs/VOLUME_ROOT_CAUSE.md`。
+- `README.md` 更新当前结论、根因与目录结构。
+
+### Notes
+
+- 早期 `docs/ROOT_CAUSE_ANALYSIS.md` 的 vdex 字节码补丁方案已作废且有害（导致蓝牙崩溃），勿再使用。
+- 若要让灯在任意手机音量下都正常，需让 AVRCP 绝对音量生效（依赖音箱是否支持 `EVENT_ABSOLUTE_VOLUME`），属可选后续项，风险需单独评估。
+
 ## v1.0.5 — 2026-12-14（安装管理器 + 只读 Hook 实证根因）
 
 ### Added

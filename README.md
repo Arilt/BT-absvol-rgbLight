@@ -2,13 +2,16 @@
 
 排查小米 Note 3（`SERIAL01`）通过蓝牙向 RGB 音箱/灯带播放音乐时，灯光熄灭而不进入音乐律动的问题。
 
-> **当前结论**：根因已定位在 AVRCP 播放状态判定，并已用运行时 Hook 实证。v1.0.1 的二进制补丁**无效且有害**，会导致蓝牙无限重启，已回滚。手机蓝牙现已恢复稳定。LSPosed 管理器已安装、Frida 调试 Hook 已验证可行，原灯光问题进入“安全运行时 Hook 修正”阶段（尚未启用实际修正）。
+> **当前结论（v1.1.0，已定论）**：音箱灯灭**不是蓝牙 AVRCP 缺陷**。运行时只读 Hook 实测证明，音箱正常连接时手机 `isPlaying = true`、`newPlayStatus:1`、并明确向音箱上报 `PLAYSTATUS_PLAYING(1)`，A2DP 也有活动音轨。真实原因是**手机媒体音量过低导致 PCM 幅度仅 4.7%（-26.5 dB）**，音箱律动灯检测不到信号。音量拉到索引 15（0 dB）后灯恢复律动，已在真机两轮复现。详见 `docs/VOLUME_ROOT_CAUSE.md`。
 
 ## 问题与根因
 
 - 现象：蓝牙音乐传输正常，但播放中灯带完全熄灭；停止播放后恢复默认灯效。其他手机连接同一音箱可正常律动。
-- 根因（**待复测确认**）：手机蓝牙 AVRCP 模块 `Avrcp_ext.updateCurrentMediaState()` 把“A2DP 音频状态必须为 `STATE_PLAYING`”作为播放状态的前置条件。若连接音箱后播放时 `mA2dpState` 仍停在 `11`(NOT_PLAYING)，则 `isPlaying` 会被算成 false，导致手机向音箱误报 `PLAYSTATUS_PAUSED(2)`，音箱退出律动、灯光熄灭。**该结论需在音箱开机并成功连接后重新采集验证**（此前一次采集是在音箱断开状态下做的，已作废）。
-- 详细验证进展见 `docs/HOOK_VERIFICATION.md`；字节码补丁失败分析见 `docs/ROOT_CAUSE_ANALYSIS.md`。
+- 根因（**已定论**）：手机媒体音量索引 8 时线性增益仅 `0.0474`（-26.5 dB），送到音箱的 PCM 幅度过小，音箱的音频驱动式律动灯不触发。
+  - 索引 8 → `0.0474`（-26.5 dB）→ 灯灭；索引 15 → `1.0000`（0 dB）→ 灯律动。
+  - 深层原因：手机未对该音箱启用 AVRCP 绝对音量（`setAbsVolumeFlag = false`，伴随 `Invalid device index` 报错），音量只能在软件侧衰减 PCM；音箱自身音量为 15/15 且与手机 PCM 幅度相互独立，所以"听着够响但 PCM 很小"。
+- 处置：手机媒体音量保持高档，响度用音箱自身音量键调（互不影响）。彻底修复需让绝对音量生效，详见 `docs/VOLUME_ROOT_CAUSE.md`。
+- 已作废：`docs/ROOT_CAUSE_ANALYSIS.md` 的 vdex 字节码补丁方案（会导致蓝牙无限重启）；`docs/HOOK_VERIFICATION.md` 中断连状态下的观测。
 
 ## 目录结构
 
@@ -18,7 +21,8 @@
 ├── CHANGELOG.md                  版本变更记录
 ├── VERSION                       当前版本
 ├── docs/
-│   ├── ROOT_CAUSE_ANALYSIS.md    根因与修复策略
+│   ├── VOLUME_ROOT_CAUSE.md      ★ 根因定论：媒体音量过低导致 PCM 幅度不足
+│   ├── ROOT_CAUSE_ANALYSIS.md    早期 AVRCP 假设与 vdex 补丁（已作废，仅存档）
 │   ├── SOURCE_RESEARCH.md        Hook 环境评估与 Qualcomm/AOSP 源码检索结果
 │   ├── HOOK_VERIFICATION.md      运行时 Hook 只读验证报告与实证证据
 │   ├── BACKUP_GUIDE.md           一键备份脚本使用说明（本地敏感数据）

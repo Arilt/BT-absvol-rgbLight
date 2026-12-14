@@ -1,0 +1,301 @@
+attaching com.android.bluetooth pid 2142 for 90 s
+== 复测 tracer (READ-ONLY) ==
+hooked handleMessage
+hooked chain methods
+UCMS mA2dpState=ERR:TypeError: cannot read property 'mA2dpState' of undefined playState=ERR:TypeError: cannot read property 'getBluetoothPlayState' of undefined isMusicActive=ERR:TypeError: cannot read property 'mAudioManager' of undefined mAudioMgrPlaying=ERR:TypeError: cannot read property 'mAudioManagerIsPlaying' of undefined playerState=ERR:TypeError: not a function
+CONV state=2 => playStatus=2
+CONV state=3 => playStatus=1
+CHAIN updatePlayStatusForDevice id=0 state=3
+CONV state=3 => playStatus=1
+CONV state=2 => playStatus=2
+CHAIN registerNotificationRspPlayStatusNative playStatus=1 [1=PLAYING,2=PAUSED]
+CHAIN updatePlayStatusToStack(1) => false
+UCMS mA2dpState=ERR:TypeError: cannot read property 'mA2dpState' of undefined playState=ERR:TypeError: cannot read property 'getBluetoothPlayState' of undefined isMusicActive=ERR:TypeError: cannot read property 'mAudioManager' of undefined mAudioMgrPlaying=ERR:TypeError: cannot read property 'mAudioManagerIsPlaying' of undefined playerState=ERR:TypeError: not a function
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+CHAIN updatePlayStatusForDevice id=0 state=3
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+*** HANDLE what=18 arg1=10
+UCMS mA2dpState=ERR:TypeError: cannot read property 'mA2dpState' of undefined playState=ERR:TypeError: cannot read property 'getBluetoothPlayState' of undefined isMusicActive=ERR:TypeError: cannot read property 'mAudioManager' of undefined mAudioMgrPlaying=ERR:TypeError: cannot read property 'mAudioManagerIsPlaying' of undefined playerState=ERR:TypeError: not a function
+HANDLE what=4 arg1=1
+CONV state=3 => playStatus=1
+CHAIN registerNotificationRspPlayStatusNative playStatus=1 [1=PLAYING,2=PAUSED]
+UCMS mA2dpState=ERR:TypeError: cannot read property 'mA2dpState' of undefined playState=ERR:TypeError: cannot read property 'getBluetoothPlayState' of undefined isMusicActive=ERR:TypeError: cannot read property 'mAudioManager' of undefined mAudioMgrPlaying=ERR:TypeError: cannot read property 'mAudioManagerIsPlaying' of undefined playerState=ERR:TypeError: not a function
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+CHAIN updatePlayStatusForDevice id=0 state=3
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+UCMS mA2dpState=ERR:TypeError: cannot read property 'mA2dpState' of undefined playState=ERR:TypeError: cannot read property 'getBluetoothPlayState' of undefined isMusicActive=ERR:TypeError: cannot read property 'mAudioManager' of undefined mAudioMgrPlaying=ERR:TypeError: cannot read property 'mAudioManagerIsPlaying' of undefined playerState=ERR:TypeError: not a function
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+CHAIN updatePlayStatusForDevice id=0 state=3
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+UCMS mA2dpState=ERR:TypeError: cannot read property 'mA2dpState' of undefined playState=ERR:TypeError: cannot read property 'getBluetoothPlayState' of undefined isMusicActive=ERR:TypeError: cannot read property 'mAudioManager' of undefined mAudioMgrPlaying=ERR:TypeError: cannot read property 'mAudioManagerIsPlaying' of undefined playerState=ERR:TypeError: not a function
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+CHAIN updatePlayStatusForDevice id=0 state=3
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+HANDLE what=29 arg1=0
+UCMS mA2dpState=ERR:TypeError: cannot read property 'mA2dpState' of undefined playState=ERR:TypeError: cannot read property 'getBluetoothPlayState' of undefined isMusicActive=ERR:TypeError: cannot read property 'mAudioManager' of undefined mAudioMgrPlaying=ERR:TypeError: cannot read property 'mAudioManagerIsPlaying' of undefined playerState=ERR:TypeError: not a function
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+CHAIN updatePlayStatusForDevice id=0 state=3
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+UCMS mA2dpState=ERR:TypeError: cannot read property 'mA2dpState' of undefined playState=ERR:TypeError: cannot read property 'getBluetoothPlayState' of undefined isMusicActive=ERR:TypeError: cannot read property 'mAudioManager' of undefined mAudioMgrPlaying=ERR:TypeError: cannot read property 'mAudioManagerIsPlaying' of undefined playerState=ERR:TypeError: not a function
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+CHAIN updatePlayStatusForDevice id=0 state=3
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+UCMS mA2dpState=ERR:TypeError: cannot read property 'mA2dpState' of undefined playState=ERR:TypeError: cannot read property 'getBluetoothPlayState' of undefined isMusicActive=ERR:TypeError: cannot read property 'mAudioManager' of undefined mAudioMgrPlaying=ERR:TypeError: cannot read property 'mAudioManagerIsPlaying' of undefined playerState=ERR:TypeError: not a function
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+CHAIN updatePlayStatusForDevice id=0 state=3
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+UCMS mA2dpState=ERR:TypeError: cannot read property 'mA2dpState' of undefined playState=ERR:TypeError: cannot read property 'getBluetoothPlayState' of undefined isMusicActive=ERR:TypeError: cannot read property 'mAudioManager' of undefined mAudioMgrPlaying=ERR:TypeError: cannot read property 'mAudioManagerIsPlaying' of undefined playerState=ERR:TypeError: not a function
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+CHAIN updatePlayStatusForDevice id=0 state=3
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+UCMS mA2dpState=ERR:TypeError: cannot read property 'mA2dpState' of undefined playState=ERR:TypeError: cannot read property 'getBluetoothPlayState' of undefined isMusicActive=ERR:TypeError: cannot read property 'mAudioManager' of undefined mAudioMgrPlaying=ERR:TypeError: cannot read property 'mAudioManagerIsPlaying' of undefined playerState=ERR:TypeError: not a function
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+CHAIN updatePlayStatusForDevice id=0 state=3
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+UCMS mA2dpState=ERR:TypeError: cannot read property 'mA2dpState' of undefined playState=ERR:TypeError: cannot read property 'getBluetoothPlayState' of undefined isMusicActive=ERR:TypeError: cannot read property 'mAudioManager' of undefined mAudioMgrPlaying=ERR:TypeError: cannot read property 'mAudioManagerIsPlaying' of undefined playerState=ERR:TypeError: not a function
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+CHAIN updatePlayStatusForDevice id=0 state=3
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+UCMS mA2dpState=ERR:TypeError: cannot read property 'mA2dpState' of undefined playState=ERR:TypeError: cannot read property 'getBluetoothPlayState' of undefined isMusicActive=ERR:TypeError: cannot read property 'mAudioManager' of undefined mAudioMgrPlaying=ERR:TypeError: cannot read property 'mAudioManagerIsPlaying' of undefined playerState=ERR:TypeError: not a function
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+CHAIN updatePlayStatusForDevice id=0 state=3
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+UCMS mA2dpState=ERR:TypeError: cannot read property 'mA2dpState' of undefined playState=ERR:TypeError: cannot read property 'getBluetoothPlayState' of undefined isMusicActive=ERR:TypeError: cannot read property 'mAudioManager' of undefined mAudioMgrPlaying=ERR:TypeError: cannot read property 'mAudioManagerIsPlaying' of undefined playerState=ERR:TypeError: not a function
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+CHAIN updatePlayStatusForDevice id=0 state=3
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+UCMS mA2dpState=ERR:TypeError: cannot read property 'mA2dpState' of undefined playState=ERR:TypeError: cannot read property 'getBluetoothPlayState' of undefined isMusicActive=ERR:TypeError: cannot read property 'mAudioManager' of undefined mAudioMgrPlaying=ERR:TypeError: cannot read property 'mAudioManagerIsPlaying' of undefined playerState=ERR:TypeError: not a function
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+CHAIN updatePlayStatusForDevice id=0 state=3
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+UCMS mA2dpState=ERR:TypeError: cannot read property 'mA2dpState' of undefined playState=ERR:TypeError: cannot read property 'getBluetoothPlayState' of undefined isMusicActive=ERR:TypeError: cannot read property 'mAudioManager' of undefined mAudioMgrPlaying=ERR:TypeError: cannot read property 'mAudioManagerIsPlaying' of undefined playerState=ERR:TypeError: not a function
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+CHAIN updatePlayStatusForDevice id=0 state=3
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+UCMS mA2dpState=ERR:TypeError: cannot read property 'mA2dpState' of undefined playState=ERR:TypeError: cannot read property 'getBluetoothPlayState' of undefined isMusicActive=ERR:TypeError: cannot read property 'mAudioManager' of undefined mAudioMgrPlaying=ERR:TypeError: cannot read property 'mAudioManagerIsPlaying' of undefined playerState=ERR:TypeError: not a function
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+CHAIN updatePlayStatusForDevice id=0 state=3
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+UCMS mA2dpState=ERR:TypeError: cannot read property 'mA2dpState' of undefined playState=ERR:TypeError: cannot read property 'getBluetoothPlayState' of undefined isMusicActive=ERR:TypeError: cannot read property 'mAudioManager' of undefined mAudioMgrPlaying=ERR:TypeError: cannot read property 'mAudioManagerIsPlaying' of undefined playerState=ERR:TypeError: not a function
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+CHAIN updatePlayStatusForDevice id=0 state=3
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+UCMS mA2dpState=ERR:TypeError: cannot read property 'mA2dpState' of undefined playState=ERR:TypeError: cannot read property 'getBluetoothPlayState' of undefined isMusicActive=ERR:TypeError: cannot read property 'mAudioManager' of undefined mAudioMgrPlaying=ERR:TypeError: cannot read property 'mAudioManagerIsPlaying' of undefined playerState=ERR:TypeError: not a function
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+CHAIN updatePlayStatusForDevice id=0 state=3
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+UCMS mA2dpState=ERR:TypeError: cannot read property 'mA2dpState' of undefined playState=ERR:TypeError: cannot read property 'getBluetoothPlayState' of undefined isMusicActive=ERR:TypeError: cannot read property 'mAudioManager' of undefined mAudioMgrPlaying=ERR:TypeError: cannot read property 'mAudioManagerIsPlaying' of undefined playerState=ERR:TypeError: not a function
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+CHAIN updatePlayStatusForDevice id=0 state=3
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+UCMS mA2dpState=ERR:TypeError: cannot read property 'mA2dpState' of undefined playState=ERR:TypeError: cannot read property 'getBluetoothPlayState' of undefined isMusicActive=ERR:TypeError: cannot read property 'mAudioManager' of undefined mAudioMgrPlaying=ERR:TypeError: cannot read property 'mAudioManagerIsPlaying' of undefined playerState=ERR:TypeError: not a function
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+CHAIN updatePlayStatusForDevice id=0 state=3
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+UCMS mA2dpState=ERR:TypeError: cannot read property 'mA2dpState' of undefined playState=ERR:TypeError: cannot read property 'getBluetoothPlayState' of undefined isMusicActive=ERR:TypeError: cannot read property 'mAudioManager' of undefined mAudioMgrPlaying=ERR:TypeError: cannot read property 'mAudioManagerIsPlaying' of undefined playerState=ERR:TypeError: not a function
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+CHAIN updatePlayStatusForDevice id=0 state=3
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+UCMS mA2dpState=ERR:TypeError: cannot read property 'mA2dpState' of undefined playState=ERR:TypeError: cannot read property 'getBluetoothPlayState' of undefined isMusicActive=ERR:TypeError: cannot read property 'mAudioManager' of undefined mAudioMgrPlaying=ERR:TypeError: cannot read property 'mAudioManagerIsPlaying' of undefined playerState=ERR:TypeError: not a function
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+CHAIN updatePlayStatusForDevice id=0 state=3
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+UCMS mA2dpState=ERR:TypeError: cannot read property 'mA2dpState' of undefined playState=ERR:TypeError: cannot read property 'getBluetoothPlayState' of undefined isMusicActive=ERR:TypeError: cannot read property 'mAudioManager' of undefined mAudioMgrPlaying=ERR:TypeError: cannot read property 'mAudioManagerIsPlaying' of undefined playerState=ERR:TypeError: not a function
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+CHAIN updatePlayStatusForDevice id=0 state=3
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+UCMS mA2dpState=ERR:TypeError: cannot read property 'mA2dpState' of undefined playState=ERR:TypeError: cannot read property 'getBluetoothPlayState' of undefined isMusicActive=ERR:TypeError: cannot read property 'mAudioManager' of undefined mAudioMgrPlaying=ERR:TypeError: cannot read property 'mAudioManagerIsPlaying' of undefined playerState=ERR:TypeError: not a function
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+CHAIN updatePlayStatusForDevice id=0 state=3
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+UCMS mA2dpState=ERR:TypeError: cannot read property 'mA2dpState' of undefined playState=ERR:TypeError: cannot read property 'getBluetoothPlayState' of undefined isMusicActive=ERR:TypeError: cannot read property 'mAudioManager' of undefined mAudioMgrPlaying=ERR:TypeError: cannot read property 'mAudioManagerIsPlaying' of undefined playerState=ERR:TypeError: not a function
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+CHAIN updatePlayStatusForDevice id=0 state=3
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+UCMS mA2dpState=ERR:TypeError: cannot read property 'mA2dpState' of undefined playState=ERR:TypeError: cannot read property 'getBluetoothPlayState' of undefined isMusicActive=ERR:TypeError: cannot read property 'mAudioManager' of undefined mAudioMgrPlaying=ERR:TypeError: cannot read property 'mAudioManagerIsPlaying' of undefined playerState=ERR:TypeError: not a function
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+CHAIN updatePlayStatusForDevice id=0 state=3
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+UCMS mA2dpState=ERR:TypeError: cannot read property 'mA2dpState' of undefined playState=ERR:TypeError: cannot read property 'getBluetoothPlayState' of undefined isMusicActive=ERR:TypeError: cannot read property 'mAudioManager' of undefined mAudioMgrPlaying=ERR:TypeError: cannot read property 'mAudioManagerIsPlaying' of undefined playerState=ERR:TypeError: not a function
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+CHAIN updatePlayStatusForDevice id=0 state=3
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+UCMS mA2dpState=ERR:TypeError: cannot read property 'mA2dpState' of undefined playState=ERR:TypeError: cannot read property 'getBluetoothPlayState' of undefined isMusicActive=ERR:TypeError: cannot read property 'mAudioManager' of undefined mAudioMgrPlaying=ERR:TypeError: cannot read property 'mAudioManagerIsPlaying' of undefined playerState=ERR:TypeError: not a function
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+CHAIN updatePlayStatusForDevice id=0 state=3
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+UCMS mA2dpState=ERR:TypeError: cannot read property 'mA2dpState' of undefined playState=ERR:TypeError: cannot read property 'getBluetoothPlayState' of undefined isMusicActive=ERR:TypeError: cannot read property 'mAudioManager' of undefined mAudioMgrPlaying=ERR:TypeError: cannot read property 'mAudioManagerIsPlaying' of undefined playerState=ERR:TypeError: not a function
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+CHAIN updatePlayStatusForDevice id=0 state=3
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+UCMS mA2dpState=ERR:TypeError: cannot read property 'mA2dpState' of undefined playState=ERR:TypeError: cannot read property 'getBluetoothPlayState' of undefined isMusicActive=ERR:TypeError: cannot read property 'mAudioManager' of undefined mAudioMgrPlaying=ERR:TypeError: cannot read property 'mAudioManagerIsPlaying' of undefined playerState=ERR:TypeError: not a function
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+CHAIN updatePlayStatusForDevice id=0 state=3
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+UCMS mA2dpState=ERR:TypeError: cannot read property 'mA2dpState' of undefined playState=ERR:TypeError: cannot read property 'getBluetoothPlayState' of undefined isMusicActive=ERR:TypeError: cannot read property 'mAudioManager' of undefined mAudioMgrPlaying=ERR:TypeError: cannot read property 'mAudioManagerIsPlaying' of undefined playerState=ERR:TypeError: not a function
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+CHAIN updatePlayStatusForDevice id=0 state=3
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+UCMS mA2dpState=ERR:TypeError: cannot read property 'mA2dpState' of undefined playState=ERR:TypeError: cannot read property 'getBluetoothPlayState' of undefined isMusicActive=ERR:TypeError: cannot read property 'mAudioManager' of undefined mAudioMgrPlaying=ERR:TypeError: cannot read property 'mAudioManagerIsPlaying' of undefined playerState=ERR:TypeError: not a function
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+CHAIN updatePlayStatusForDevice id=0 state=3
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+UCMS mA2dpState=ERR:TypeError: cannot read property 'mA2dpState' of undefined playState=ERR:TypeError: cannot read property 'getBluetoothPlayState' of undefined isMusicActive=ERR:TypeError: cannot read property 'mAudioManager' of undefined mAudioMgrPlaying=ERR:TypeError: cannot read property 'mAudioManagerIsPlaying' of undefined playerState=ERR:TypeError: not a function
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+CHAIN updatePlayStatusForDevice id=0 state=3
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+UCMS mA2dpState=ERR:TypeError: cannot read property 'mA2dpState' of undefined playState=ERR:TypeError: cannot read property 'getBluetoothPlayState' of undefined isMusicActive=ERR:TypeError: cannot read property 'mAudioManager' of undefined mAudioMgrPlaying=ERR:TypeError: cannot read property 'mAudioManagerIsPlaying' of undefined playerState=ERR:TypeError: not a function
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+CHAIN updatePlayStatusForDevice id=0 state=3
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+UCMS mA2dpState=ERR:TypeError: cannot read property 'mA2dpState' of undefined playState=ERR:TypeError: cannot read property 'getBluetoothPlayState' of undefined isMusicActive=ERR:TypeError: cannot read property 'mAudioManager' of undefined mAudioMgrPlaying=ERR:TypeError: cannot read property 'mAudioManagerIsPlaying' of undefined playerState=ERR:TypeError: not a function
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+CHAIN updatePlayStatusForDevice id=0 state=3
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+UCMS mA2dpState=ERR:TypeError: cannot read property 'mA2dpState' of undefined playState=ERR:TypeError: cannot read property 'getBluetoothPlayState' of undefined isMusicActive=ERR:TypeError: cannot read property 'mAudioManager' of undefined mAudioMgrPlaying=ERR:TypeError: cannot read property 'mAudioManagerIsPlaying' of undefined playerState=ERR:TypeError: not a function
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+CHAIN updatePlayStatusForDevice id=0 state=3
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+UCMS mA2dpState=ERR:TypeError: cannot read property 'mA2dpState' of undefined playState=ERR:TypeError: cannot read property 'getBluetoothPlayState' of undefined isMusicActive=ERR:TypeError: cannot read property 'mAudioManager' of undefined mAudioMgrPlaying=ERR:TypeError: cannot read property 'mAudioManagerIsPlaying' of undefined playerState=ERR:TypeError: not a function
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+CHAIN updatePlayStatusForDevice id=0 state=3
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+UCMS mA2dpState=ERR:TypeError: cannot read property 'mA2dpState' of undefined playState=ERR:TypeError: cannot read property 'getBluetoothPlayState' of undefined isMusicActive=ERR:TypeError: cannot read property 'mAudioManager' of undefined mAudioMgrPlaying=ERR:TypeError: cannot read property 'mAudioManagerIsPlaying' of undefined playerState=ERR:TypeError: not a function
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+CHAIN updatePlayStatusForDevice id=0 state=3
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+UCMS mA2dpState=ERR:TypeError: cannot read property 'mA2dpState' of undefined playState=ERR:TypeError: cannot read property 'getBluetoothPlayState' of undefined isMusicActive=ERR:TypeError: cannot read property 'mAudioManager' of undefined mAudioMgrPlaying=ERR:TypeError: cannot read property 'mAudioManagerIsPlaying' of undefined playerState=ERR:TypeError: not a function
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+CHAIN updatePlayStatusForDevice id=0 state=3
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+UCMS mA2dpState=ERR:TypeError: cannot read property 'mA2dpState' of undefined playState=ERR:TypeError: cannot read property 'getBluetoothPlayState' of undefined isMusicActive=ERR:TypeError: cannot read property 'mAudioManager' of undefined mAudioMgrPlaying=ERR:TypeError: cannot read property 'mAudioManagerIsPlaying' of undefined playerState=ERR:TypeError: not a function
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+CHAIN updatePlayStatusForDevice id=0 state=3
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+UCMS mA2dpState=ERR:TypeError: cannot read property 'mA2dpState' of undefined playState=ERR:TypeError: cannot read property 'getBluetoothPlayState' of undefined isMusicActive=ERR:TypeError: cannot read property 'mAudioManager' of undefined mAudioMgrPlaying=ERR:TypeError: cannot read property 'mAudioManagerIsPlaying' of undefined playerState=ERR:TypeError: not a function
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+CHAIN updatePlayStatusForDevice id=0 state=3
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+UCMS mA2dpState=ERR:TypeError: cannot read property 'mA2dpState' of undefined playState=ERR:TypeError: cannot read property 'getBluetoothPlayState' of undefined isMusicActive=ERR:TypeError: cannot read property 'mAudioManager' of undefined mAudioMgrPlaying=ERR:TypeError: cannot read property 'mAudioManagerIsPlaying' of undefined playerState=ERR:TypeError: not a function
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+CHAIN updatePlayStatusForDevice id=0 state=3
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+UCMS mA2dpState=ERR:TypeError: cannot read property 'mA2dpState' of undefined playState=ERR:TypeError: cannot read property 'getBluetoothPlayState' of undefined isMusicActive=ERR:TypeError: cannot read property 'mAudioManager' of undefined mAudioMgrPlaying=ERR:TypeError: cannot read property 'mAudioManagerIsPlaying' of undefined playerState=ERR:TypeError: not a function
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+CHAIN updatePlayStatusForDevice id=0 state=3
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+UCMS mA2dpState=ERR:TypeError: cannot read property 'mA2dpState' of undefined playState=ERR:TypeError: cannot read property 'getBluetoothPlayState' of undefined isMusicActive=ERR:TypeError: cannot read property 'mAudioManager' of undefined mAudioMgrPlaying=ERR:TypeError: cannot read property 'mAudioManagerIsPlaying' of undefined playerState=ERR:TypeError: not a function
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+CHAIN updatePlayStatusForDevice id=0 state=3
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+UCMS mA2dpState=ERR:TypeError: cannot read property 'mA2dpState' of undefined playState=ERR:TypeError: cannot read property 'getBluetoothPlayState' of undefined isMusicActive=ERR:TypeError: cannot read property 'mAudioManager' of undefined mAudioMgrPlaying=ERR:TypeError: cannot read property 'mAudioManagerIsPlaying' of undefined playerState=ERR:TypeError: not a function
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+CHAIN updatePlayStatusForDevice id=0 state=3
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+UCMS mA2dpState=ERR:TypeError: cannot read property 'mA2dpState' of undefined playState=ERR:TypeError: cannot read property 'getBluetoothPlayState' of undefined isMusicActive=ERR:TypeError: cannot read property 'mAudioManager' of undefined mAudioMgrPlaying=ERR:TypeError: cannot read property 'mAudioManagerIsPlaying' of undefined playerState=ERR:TypeError: not a function
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+CHAIN updatePlayStatusForDevice id=0 state=3
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+UCMS mA2dpState=ERR:TypeError: cannot read property 'mA2dpState' of undefined playState=ERR:TypeError: cannot read property 'getBluetoothPlayState' of undefined isMusicActive=ERR:TypeError: cannot read property 'mAudioManager' of undefined mAudioMgrPlaying=ERR:TypeError: cannot read property 'mAudioManagerIsPlaying' of undefined playerState=ERR:TypeError: not a function
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+CHAIN updatePlayStatusForDevice id=0 state=3
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+UCMS mA2dpState=ERR:TypeError: cannot read property 'mA2dpState' of undefined playState=ERR:TypeError: cannot read property 'getBluetoothPlayState' of undefined isMusicActive=ERR:TypeError: cannot read property 'mAudioManager' of undefined mAudioMgrPlaying=ERR:TypeError: cannot read property 'mAudioManagerIsPlaying' of undefined playerState=ERR:TypeError: not a function
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+CHAIN updatePlayStatusForDevice id=0 state=3
+CONV state=3 => playStatus=1
+CONV state=3 => playStatus=1
+== done ==

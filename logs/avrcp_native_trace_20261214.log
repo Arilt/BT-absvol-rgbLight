@@ -1,0 +1,12 @@
+attaching com.android.bluetooth pid 2142 for 45 s
+== avrcp native tracer (READ-ONLY) ==
+hooked native overloads: 47
+skip posnoti: Error: sendPlayPosNotificationRsp(): specified argument types do not match any of:
+	.overload('boolean', 'int')
+NATIVE registerNotificationRspPlayStatusNative(1, 2, -26,105,112,-111,-104,22)
+NATIVE registerNotificationRequestFromNative(-26,105,112,-111,-104,22, 1, 16777216)
+NATIVE registerNotificationRspPlayStatusNative(0, 2, -26,105,112,-111,-104,22)
+NATIVE registerNotificationRspPlayStatusNative(1, 1, -26,105,112,-111,-104,22)
+NATIVE registerNotificationRequestFromNative(-26,105,112,-111,-104,22, 1, 16777216)
+NATIVE registerNotificationRspPlayStatusNative(0, 1, -26,105,112,-111,-104,22)
+== done ==

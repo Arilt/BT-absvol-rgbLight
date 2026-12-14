@@ -45,9 +45,17 @@ Java.perform(function(){
       var snap = "mA2dpState=" + safe(function(){ return this.mA2dpState.value; })
         + " playState=" + safe(function(){ return this.getBluetoothPlayState(ps); })
         + " isMusicActive=" + safe(function(){ return this.mAudioManager.value.isMusicActive(); })
+        + " mAudioMgrPlaying=" + safe(function(){ return this.mAudioManagerIsPlaying.value; })
         + " playerState=" + safe(function(){ return ps ? ps.getState() : "null"; });
       w("UCMS " + snap);
       return this.updateCurrentMediaState(dev);
+    };
+    // 转换函数：playState -> playStatus
+    A.convertPlayStateToPlayStatus.overload("android.media.session.PlaybackState").implementation = function(st){
+      var r = this.convertPlayStateToPlayStatus(st);
+      var s = safe(function(){ return st ? st.getState() : "null"; });
+      w("CONV state=" + s + " => playStatus=" + r);
+      return r;
     };
     // 上报链
     A.updatePlayStatusForDevice.overload("int","android.media.session.PlaybackState").implementation = function(id, st){

@@ -17,6 +17,19 @@
 > - 断连状态下 `updatePlayStatusToStack(1)` 返回 false（无连接设备时上报失败，符合预期）。
 >
 > 待音箱开启并连接后，需重新执行以下验证才能定论。
+>
+> ---
+>
+> ## ✅ 已在连接状态下重新验证并定论（2026-12-14 10:40）
+>
+> 音箱 `KUANGXIANG K3` 连上后重测，结论与本文件第 3、4 节完全不同：
+>
+> - `what=18 arg1=10` **正常到达**；`isPlaying = true`；`newPlayStatus:1`（PLAYING）
+> - `registerNotificationRspPlayStatusNative(1, 1, …)` 明确向音箱上报 PLAYING，音箱还主动重复注册
+> - A2DP 输出有活动音轨（44100Hz/16bit/stereo、0 dB、持续写入），SCO 未启用
+>
+> 因此**蓝牙 AVRCP 播放状态链路没有缺陷**。灯灭的真实原因是手机媒体音量过低导致 PCM 幅度仅 4.7%（-26.5 dB）。
+> **最终定论见 `docs/VOLUME_ROOT_CAUSE.md`。**
 
 ## 1. Hook 环境
 
