@@ -11,3 +11,6 @@ Thumbs.db
 /build/
 /work/
 /signing/
+
+# 本地发布配置含私有信息，仅本地保留
+/scripts/release/scrub_rules.local.txt
