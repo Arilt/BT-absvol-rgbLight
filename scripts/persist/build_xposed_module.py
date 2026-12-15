@@ -83,18 +83,25 @@ def resolve_toolchain(a) -> dict:
     if missing:
         raise SystemExit("工具链缺失: " + ", ".join(missing) + "\n请用 --toolchain 或单独参数指定（见文件头说明）")
 
-    # Linux（CI）下 build-tools 可执行文件无 .exe 后缀，Windows 本地工具链带 .exe
+    # build-tools 的可执行文件可能在 bt 根目录，也可能在 bt/bin 子目录；
+    # Windows 本地工具链带 .exe，Linux(CI) 不带后缀。两种布局都自动识别。
+    def find_exe(base: Path, name: str) -> Path:
+        for cand in (base / name, base / f"{name}.exe",
+                     base / "bin" / name, base / "bin" / f"{name}.exe"):
+            if cand.exists():
+                return cand
+        return base / (f"{name}.exe" if os.name == "nt" else name)
+
     exe_suffix = ".exe" if os.name == "nt" else ""
-    aapt2_bin = bt_bin / ("aapt2.exe" if (bt_bin / "aapt2.exe").exists() else "aapt2")
-    zipalign_bin = bt_bin / ("zipalign.exe" if (bt_bin / "zipalign.exe").exists() else "zipalign")
+    lib_dir = bt / "lib" if (bt / "lib" / "d8.jar").exists() else bt / "bin" / "lib"
     res = {
         "java": jdk / "bin" / f"java{exe_suffix}",
         "javac": jdk / "bin" / f"javac{exe_suffix}",
         "keytool": jdk / "bin" / f"keytool{exe_suffix}",
-        "aapt2": aapt2_bin,
-        "zipalign": zipalign_bin,
-        "d8_jar": bt_bin / "lib" / "d8.jar",
-        "apksigner_jar": bt_bin / "lib" / "apksigner.jar",
+        "aapt2": find_exe(bt, "aapt2"),
+        "zipalign": find_exe(bt, "zipalign"),
+        "d8_jar": lib_dir / "d8.jar",
+        "apksigner_jar": lib_dir / "apksigner.jar",
         "android_jar": plat / "android.jar",
         "api_jar": api,
     }
