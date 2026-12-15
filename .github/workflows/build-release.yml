@@ -1,0 +1,128 @@
+name: build-release
+
+# 自动打包两个产物：
+#   1) LSPosed 模块 APK（自包含：JDK/SDK/API 均可在线获取）
+#   2) Magisk 模块 zip（依赖设备原厂 libbluetooth_qti.so，受版权保护不随仓库分发，
+#      由触发者提供直链或上传到同名 Release 的 Asset；构建脚本内置 sha256 校验，来源错误会拒绝）
+
+on:
+  workflow_dispatch:
+    inputs:
+      stock_lib_url:
+        description: '原厂 libbluetooth_qti.so 直链（留空则尝试从 Release Asset 下载）'
+        required: false
+        type: string
+      release_tag:
+        description: 'Release tag（用于下载/上传 libbluetooth_qti.stock.so 与归档产物）'
+        required: false
+        type: string
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    name: Build LSPosed module APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Install SDK components
+        run: sdkmanager "platforms;android-28" "build-tools;28.0.3"
+
+      - name: Fetch Xposed API 82
+        run: |
+          mkdir -p toolchain/dl
+          curl -fL --retry 3 -o toolchain/dl/api-82.jar \
+            https://repo1.maven.org/maven2/de/robv/android/xposed/api/82/api-82.jar
+          echo "api-82.jar sha256: $(sha256sum toolchain/dl/api-82.jar | cut -d' ' -f1)"
+
+      - name: Restore signing key (optional)
+        env:
+          KEYSTORE_B64: ${{ secrets.SIGNING_KEYSTORE_B64 }}
+        run: |
+          mkdir -p signing
+          if [ -n "$KEYSTORE_B64" ]; then
+            printf '%s' "$KEYSTORE_B64" | base64 -d > signing/btabsvol.p12
+            echo "Signing key restored from secret."
+          else
+            echo "No signing key secret; build script will generate an ephemeral one."
+          fi
+
+      - name: Build APK
+        run: |
+          python3 scripts/persist/build_xposed_module.py \
+            --jdk "$JAVA_HOME" \
+            --build-tools "$ANDROID_SDK_ROOT/build-tools/28.0.3" \
+            --platform "$ANDROID_SDK_ROOT/platforms/android-28" \
+            --xposed-api toolchain/dl/api-82.jar \
+            --keystore signing/btabsvol.p12 \
+            --out build
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: bt-absvol-hook-apk
+          path: |
+            build/*.apk
+            build/xposed_build/signed.apk
+
+      - name: Attach APK to Release (tag push)
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/*.apk
+          generate_release_notes: true
+
+  magisk:
+    name: Build Magisk module zip
+    if: github.event_name == 'workflow_dispatch' && (inputs.stock_lib_url != '' || inputs.release_tag != '')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Obtain stock libbluetooth_qti.so
+        env:
+          STOCK_URL: ${{ inputs.stock_lib_url }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p stock
+          if [ -n "$STOCK_URL" ]; then
+            curl -fL --retry 3 -o stock/libbluetooth_qti.stock.so "$STOCK_URL"
+          else
+            gh release download "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" \
+              -p 'libbluetooth_qti.stock.so' -D stock --clobber
+          fi
+          test -s stock/libbluetooth_qti.stock.so
+          echo "stock sha256: $(sha256sum stock/libbluetooth_qti.stock.so | cut -d' ' -f1)"
+
+      - name: Build Magisk module
+        run: python3 scripts/persist/build_magisk_module.py --stock stock/libbluetooth_qti.stock.so --out build
+
+      - name: Upload module artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: bt-absvol-persist-magisk
+          path: |
+            build/*.zip
+            build/MAGISK_SHA256SUMS
+            build/libbluetooth_qti.patched.so
+
+      - name: Attach module to Release
+        if: inputs.release_tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: gh release upload "$RELEASE_TAG" build/*.zip build/MAGISK_SHA256SUMS --clobber
