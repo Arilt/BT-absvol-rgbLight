@@ -83,13 +83,16 @@ def resolve_toolchain(a) -> dict:
     if missing:
         raise SystemExit("工具链缺失: " + ", ".join(missing) + "\n请用 --toolchain 或单独参数指定（见文件头说明）")
 
-    bt_bin = bt / "bin" if (bt / "bin" / "aapt2.exe").exists() else bt
+    # Linux（CI）下 build-tools 可执行文件无 .exe 后缀，Windows 本地工具链带 .exe
+    exe_suffix = ".exe" if os.name == "nt" else ""
+    aapt2_bin = bt_bin / ("aapt2.exe" if (bt_bin / "aapt2.exe").exists() else "aapt2")
+    zipalign_bin = bt_bin / ("zipalign.exe" if (bt_bin / "zipalign.exe").exists() else "zipalign")
     res = {
-        "java": jdk / "bin" / "java.exe" if os.name == "nt" else jdk / "bin" / "java",
-        "javac": jdk / "bin" / "javac.exe" if os.name == "nt" else jdk / "bin" / "javac",
-        "keytool": jdk / "bin" / "keytool.exe" if os.name == "nt" else jdk / "bin" / "keytool",
-        "aapt2": bt_bin / "aapt2.exe",
-        "zipalign": bt_bin / "zipalign.exe",
+        "java": jdk / "bin" / f"java{exe_suffix}",
+        "javac": jdk / "bin" / f"javac{exe_suffix}",
+        "keytool": jdk / "bin" / f"keytool{exe_suffix}",
+        "aapt2": aapt2_bin,
+        "zipalign": zipalign_bin,
         "d8_jar": bt_bin / "lib" / "d8.jar",
         "apksigner_jar": bt_bin / "lib" / "apksigner.jar",
         "android_jar": plat / "android.jar",

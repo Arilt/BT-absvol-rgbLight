@@ -49,11 +49,9 @@ jobs:
           "$SDKMGR" --sdk_root="$SDKROOT" "platforms;android-28" "build-tools;28.0.3"
           echo "ANDROID_SDK_ROOT=$SDKROOT" >> "$GITHUB_ENV"
 
-      - name: Fetch Xposed API 82
+      - name: Verify Xposed API 82
         run: |
-          mkdir -p toolchain/dl
-          curl -fL --retry 3 -o toolchain/dl/api-82.jar \
-            https://repo1.maven.org/maven2/de/robv/android/xposed/api/82/api-82.jar
+          test -s toolchain/dl/api-82.jar
           echo "api-82.jar sha256: $(sha256sum toolchain/dl/api-82.jar | cut -d' ' -f1)"
 
       - name: Restore signing key (optional)
