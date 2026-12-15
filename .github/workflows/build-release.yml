@@ -28,18 +28,26 @@ jobs:
     name: Build LSPosed module APK
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-      - name: Install SDK components
-        run: sdkmanager "platforms;android-28" "build-tools;28.0.3"
+      - name: Install Android SDK components
+        run: |
+          SDKROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          SDKMGR="$(find "$SDKROOT/cmdline-tools" -type f -name sdkmanager -perm -u+x 2>/dev/null | sort -V | tail -1)"
+          if [ -z "$SDKMGR" ]; then
+            echo "sdkmanager not found under $SDKROOT/cmdline-tools" >&2
+            exit 1
+          fi
+          echo "Using sdkmanager: $SDKMGR"
+          yes | "$SDKMGR" --licenses > /dev/null 2>&1 || true
+          "$SDKMGR" --sdk_root="$SDKROOT" "platforms;android-28" "build-tools;28.0.3"
+          echo "ANDROID_SDK_ROOT=$SDKROOT" >> "$GITHUB_ENV"
 
       - name: Fetch Xposed API 82
         run: |
@@ -90,7 +98,7 @@ jobs:
     if: github.event_name == 'workflow_dispatch' && (inputs.stock_lib_url != '' || inputs.release_tag != '')
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Obtain stock libbluetooth_qti.so
         env:
