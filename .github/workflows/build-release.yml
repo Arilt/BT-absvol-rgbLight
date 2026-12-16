@@ -131,4 +131,36 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.release_tag }}
-        run: gh release upload "$RELEASE_TAG" build/*.zip build/MAGISK_SHA256SUMS --clobber
+        run: |
+          cp build/bt-absvol-persist-magisk-v*.zip build/bt-absvol-persist-magisk.zip
+          gh release upload "$RELEASE_TAG" build/bt-absvol-persist-magisk.zip \
+            build/bt-absvol-persist-magisk-v*.zip build/MAGISK_SHA256SUMS --clobber
+
+      - name: Refresh update.json
+        if: inputs.release_tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VER="$(tr -d '[:space:]' < VERSION)"
+          CODE=$(python3 -c "p=[int(x) for x in '$VER'.split('.')[:3]]+[0,0,0]; print(p[0]*10000+p[1]*100+p[2])")
+          python3 - "$VER" "$CODE" <<'PY'
+import json, sys
+from pathlib import Path
+ver, code = sys.argv[1], int(sys.argv[2])
+data = {
+    "version": f"v{ver}",
+    "versionCode": code,
+    "zipUrl": "https://github.com/Arilt/BT-absvol-rgbLight/releases/latest/download/bt-absvol-persist-magisk.zip",
+    "changelog": "https://raw.githubusercontent.com/Arilt/BT-absvol-rgbLight/main/CHANGELOG.md",
+}
+Path("update.json").write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add update.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: 同步版本元数据"
+            git push origin HEAD:main
+          else
+            echo "update.json 已是最新"
+          fi
