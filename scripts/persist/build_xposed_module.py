@@ -116,6 +116,26 @@ def manifest_version(manifest: Path) -> str:
     return m.group(1) if m else "0.0.0"
 
 
+def version_code(ver: str) -> int:
+    """与 Magisk 模块 sync_version 一致：主版本*10000 + 次版本*100 + 修订号。"""
+    parts = [int(x) for x in ver.split(".")[:3]] + [0, 0, 0]
+    return parts[0] * 10000 + parts[1] * 100 + parts[2]
+
+
+def stage_manifest(manifest: Path, work: Path, ver: str) -> Path:
+    """把 VERSION 的版本号写进临时 manifest，保证 APK 版本与项目版本一致
+    （Xposed 模块仓库 XMR 要求 Release tag = VersionCode-VersionName）。"""
+    text = manifest.read_text(encoding="utf-8")
+    code = version_code(ver)
+    text, n1 = re.subn(r'(android:versionCode\s*=\s*)"[^"]*"', rf'\g<1>"{code}"', text)
+    text, n2 = re.subn(r'(android:versionName\s*=\s*)"[^"]*"', rf'\g<1>"{ver}"', text)
+    if n1 != 1 or n2 != 1:
+        raise SystemExit(f"manifest 版本号字段数量异常: versionCode={n1}, versionName={n2}")
+    staged = work / "AndroidManifest.xml"
+    staged.write_text(text, encoding="utf-8")
+    return staged
+
+
 def ensure_keystore(tc: dict, ks: Path, alias: str, storepass: str) -> None:
     if ks.exists():
         return
@@ -153,14 +173,23 @@ def main() -> None:
     (work / "dex").mkdir(parents=True)
 
     manifest = MODULE_DIR / "AndroidManifest.xml"
-    version = manifest_version(manifest)
+    version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
+    staged_manifest = stage_manifest(manifest, work, version)
+
+    # 暂存 assets：复制原目录并注入 module_version（更新检查器读它比较版本）
+    staged_assets = work / "assets"
+    if staged_assets.exists():
+        shutil.rmtree(staged_assets)
+    shutil.copytree(MODULE_DIR / "assets", staged_assets)
+    (staged_assets / "module_version").write_text(str(version_code(version)) + "\n", encoding="utf-8")
+
     res_zip = work / "res.zip"
     base_apk = work / "base.apk"
 
     # 1) 资源编译 + 链接（同时生成 R.java）
     run([tc["aapt2"], "compile", "--dir", MODULE_DIR / "res", "-o", res_zip])
-    run([tc["aapt2"], "link", "-o", base_apk, "-I", tc["android_jar"], "--manifest", manifest,
-         "--java", work / "gen", "-A", MODULE_DIR / "assets", "--min-sdk-version", "28",
+    run([tc["aapt2"], "link", "-o", base_apk, "-I", tc["android_jar"], "--manifest", staged_manifest,
+         "--java", work / "gen", "-A", staged_assets, "--min-sdk-version", "28",
          "--target-sdk-version", "28", res_zip])
 
     # 2) javac

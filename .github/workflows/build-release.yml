@@ -91,6 +91,61 @@ jobs:
           files: build/*.apk
           generate_release_notes: true
 
+      - name: Refresh lsposed-update.json (tag push)
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VER="$(tr -d '[:space:]' < VERSION)"
+          CODE=$(python3 -c "p=[int(x) for x in '$VER'.split('.')[:3]]+[0,0,0]; print(p[0]*10000+p[1]*100+p[2])")
+          APK="bt-absvol-hook-v${VER}.apk"
+          cat > lsposed-update.json <<EOF
+          {
+            "version": "v${VER}",
+            "versionCode": ${CODE},
+            "apkUrl": "https://github.com/Arilt/BT-absvol-rgbLight/releases/latest/download/${APK}",
+            "releaseUrl": "https://github.com/Arilt/BT-absvol-rgbLight/releases"
+          }
+          EOF
+          git fetch origin main
+          git checkout -B main origin/main
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add lsposed-update.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: 同步模块更新元数据"
+            git push origin main
+          else
+            echo "lsposed-update.json 已是最新"
+          fi
+
+      - name: Sync to LSPosed module repository (tag push)
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          XMR_TOKEN: ${{ secrets.XMR_TOKEN }}
+          GH_TOKEN: ${{ secrets.XMR_TOKEN }}
+        run: |
+          if [ -z "$XMR_TOKEN" ]; then
+            echo "::warning::XMR_TOKEN 未配置，跳过官方仓库同步（内置通知检查仍可用）。"
+            exit 0
+          fi
+          VER="$(tr -d '[:space:]' < VERSION)"
+          CODE=$(python3 -c "p=[int(x) for x in '$VER'.split('.')[:3]]+[0,0,0]; print(p[0]*10000+p[1]*100+p[2])")
+          XMR_REPO="Xposed-Modules-Repo/io.github.arlilt.btabsvol"
+          XMR_TAG="${CODE}-${VER}"
+          APK="build/bt-absvol-hook-v${VER}.apk"
+          # XMR 官方仓库需先经 modules.lsposed.org/submission 创建并由本账号接管
+          if ! gh repo view "$XMR_REPO" >/dev/null 2>&1; then
+            echo "::warning::模块仓库 $XMR_REPO 不可访问，跳过同步。请先在 modules.lsposed.org 提交包名并接受 collaborator 邀请。"
+            exit 0
+          fi
+          gh release view "$XMR_TAG" -R "$XMR_REPO" >/dev/null 2>&1 && \
+            gh release delete "$XMR_TAG" -R "$XMR_REPO" -y || true
+          cp "$APK" "build/${XMR_TAG}.apk"
+          gh release create "$XMR_TAG" "build/${XMR_TAG}.apk" \
+            -R "$XMR_REPO" --title "$VER" \
+            --notes "See https://github.com/Arilt/BT-absvol-rgbLight/releases/tag/v${VER}"
+
   magisk:
     name: Build Magisk module zip
     if: github.event_name == 'workflow_dispatch' && (inputs.stock_lib_url != '' || inputs.release_tag != '')
@@ -143,18 +198,14 @@ jobs:
         run: |
           VER="$(tr -d '[:space:]' < VERSION)"
           CODE=$(python3 -c "p=[int(x) for x in '$VER'.split('.')[:3]]+[0,0,0]; print(p[0]*10000+p[1]*100+p[2])")
-          python3 - "$VER" "$CODE" <<'PY'
-import json, sys
-from pathlib import Path
-ver, code = sys.argv[1], int(sys.argv[2])
-data = {
-    "version": f"v{ver}",
-    "versionCode": code,
-    "zipUrl": "https://github.com/Arilt/BT-absvol-rgbLight/releases/latest/download/bt-absvol-persist-magisk.zip",
-    "changelog": "https://raw.githubusercontent.com/Arilt/BT-absvol-rgbLight/main/CHANGELOG.md",
-}
-Path("update.json").write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-PY
+          cat > update.json <<EOF
+          {
+            "version": "v${VER}",
+            "versionCode": ${CODE},
+            "zipUrl": "https://github.com/Arilt/BT-absvol-rgbLight/releases/latest/download/bt-absvol-persist-magisk.zip",
+            "changelog": "https://raw.githubusercontent.com/Arilt/BT-absvol-rgbLight/main/CHANGELOG.md"
+          }
+          EOF
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add update.json

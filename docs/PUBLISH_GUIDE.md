@@ -161,3 +161,32 @@ git config user.name Arilt && git config user.email arlilt@users.noreply.github.
 - **为什么不要给源仓库开远程**：即使 Private，也会把真实标识上传到第三方；一旦误设为 Public 或协作者权限变化，历史无法回收。
 - **备份包能否公开**：不能。它含原厂库、设备快照、LSPosed 配置库和签名私钥（`signing/btabsvol.p12`，口令见 `docs/PERSISTENCE_SOLUTION.md`），只应离线保管。
 - **Release 附件**：只放重建产物（Magisk zip、APK）也未尝不可，但二者不含个人信息；**不要**把 `backup/` 里的任何 zip 当 Release 附件。
+
+## 10. 在线更新发布流程（v1.4.5 起）
+
+两个模块各自独立检查更新，详见 `README.md`「在线更新」一节。发版时按下面做：
+
+### 10.1 一次性准备
+
+1. **Magisk 通道**：模块 `module.prop` 已带 `updateJson`，指向 `update.json`；仓库转 Public 后 Magisk App 即可检查，无需额外配置。
+2. **LSPosed 官方仓库通道**（可选但推荐）：
+   - 打开 `https://modules.lsposed.org/submission`，用 GitHub 登录，提交包名 `io.github.arlilt.btabsvol`。
+   - bot 会在 `Xposed-Modules-Repo` 组织下创建同名仓库并邀请你为 collaborator，接受邀请。
+   - 在该仓库 Settings → Description 填模块名（非空，作为仓库描述）。
+   - 在本仓库 **Settings → Secrets and variables → Actions** 新增 Secret `XMR_TOKEN`，值为对该模块仓库有写权限的 GitHub PAT（fine-grained token，仅 `Contents: read/write` 即可）。
+3. **内置通知检查**：默认开启，无需配置；需要关闭时在设备创建空文件 `/data/local/tmp/btabsvol_no_updatecheck`。
+
+### 10.2 每次发版
+
+1. 更新 `VERSION`（如 `1.4.5`）、`CHANGELOG.md`，提交推送到 `main`。
+2. 打 tag 并推送：`git tag v1.4.5 && git push origin v1.4.5`。
+3. CI（`.github/workflows/build-release.yml`）自动完成：
+   - 构建带正确版本号（`versionCode=10405 / versionName=1.4.5`）的 LSPosed APK；
+   - APK 挂到本仓库 `v1.4.5` Release；
+   - 写回 `update.json` 与 `lsposed-update.json` 到 `main`；
+   - 若配置了 `XMR_TOKEN`，在官方仓库建 tag 为 `10405-1.4.5` 的 Release 并上传 APK（XMR 要求 tag = VersionCode-VersionName）。
+4. 核对：Magisk App 模块页、LSPosed 管理器模块仓库、以及真机上的内置通知检查结果一致。
+
+### 10.3 版本一致性
+
+版本单一来源是根目录 `VERSION`。`build_xposed_module.py` 会把 `versionCode`/`versionName` 写进临时 manifest，并向 APK 注入 `assets/module_version`（内置检查器据此比较）。Magisk 模块的 `module.prop` 版本由 `build_magisk_module.py` 从同一 `VERSION` 同步。两个 `update*.json` 的 `versionCode` 与 `VERSION` 必须一致，CI 会自动刷新，手动改动时请保持同步。

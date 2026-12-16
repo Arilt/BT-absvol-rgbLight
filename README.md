@@ -4,7 +4,7 @@
 
 小米 Note 3（`jason`，Android 9 / MIUI）连接蓝牙音箱播放音乐时，只要手机媒体音量不是最大，音箱的音频驱动式律动灯就会熄灭：手机没有对该音箱启用 AVRCP 绝对音量（Absolute Volume），音量只能在手机侧衰减 PCM，送到音箱的信号幅度不足以触发律动灯。本项目让 AVRCP 绝对音量真正生效：手机调音量 = 直接调音箱功放，PCM 保持满幅，律动灯常亮，同时响度可以正常调小。**不改音箱固件，也不影响音箱连接其他设备。**
 
-> 当前版本 **v1.4.3** · 许可证 [MIT](LICENSE) · 使用前请先读[免责声明](#免责声明)
+> 当前版本 **v1.4.5** · 许可证 [MIT](LICENSE) · 使用前请先读[免责声明](#免责声明)
 
 ## 方案概览
 
@@ -35,7 +35,9 @@
 | v1.3.0 | **推翻 v1.2.2 的结论**。hook 蓝牙栈日志抓栈定位到 `libbluetooth_qti.so` 的 `set_volume`，反汇编发现真正的门槛是 `peer_features` 必须同时含 bit0 与 bit9（`0x201`），本机只有 `0x4B`（75）。运行时补上该位后 `setVolumeNative()` 由恒 `false` 变为 `true`，音箱立即回传音量 | 手机正常调音量、律动灯正常（用户现场确认）。此前失败只是因为只改了 Java 层，没碰到 native 掩码 |
 | v1.4.0 | 持久化：Magisk 模块把 `0xFC1DC` 的 `b.ne` 打成 `NOP`（native 放行）+ LSPosed 模块补 Java 侧判定并每秒自愈 | 重启后自动生效；杀蓝牙进程重连自愈；`uninstall --reboot` 完全还原 |
 | v1.4.1 | 离线备份包与离线重建：把原厂库、源码快照、签名密钥、校验清单打成自包含 zip，`rebuild_offline.py` 脱离手机与网络重建两个产物 | 校验链：整包 → 包内 → 原厂库 → 补丁库 → Magisk zip；详见 `docs/INSTALL_GUIDE.md` |
-| v1.4.2–v1.4.3 | 完善发布流程与合规门禁；补齐 MIT LICENSE、对外 README 与免责声明 | 当前状态 |
+| v1.4.2–v1.4.3 | 完善发布流程与合规门禁；补齐 MIT LICENSE、对外 README 与免责声明 | — |
+| v1.4.4 | 修复 GitHub Actions 自动打包链（SDK 安装、内置编译期依赖、Linux 工具链路径）；仓库转 Public，Magisk 侧接入 `updateJson` | — |
+| v1.4.5 | LSPosed 侧接入官方模块仓库 + 内置更新检查通知；CI 打 `v*` 标签时自动构建、同步元数据与官方仓库 | 当前状态 |
 
 一句话总结：**「AVRCP 被证伪」只在「只改 Java 层」的前提下成立**；native 栈的 `peer_features & 0x201` 才是真正的门，两侧同时放行后绝对音量完全可用。
 
@@ -58,6 +60,24 @@ python scripts/persist/rebuild_offline.py <备份包.zip> \
 ```
 
 完整的「校验 → 重建 → 装回 → 验证 → 排查 → 还原」步骤见 **`docs/INSTALL_GUIDE.md`**；模块实现、实测记录与备份/还原判断见 `docs/PERSISTENCE_SOLUTION.md`。
+
+## 在线更新
+
+两个模块各自独立检查更新，检测到新版本后都由**你确认**才会安装，不会静默覆盖系统库或自动装 APK。
+
+| 模块 | 通道 | 工作方式 |
+| --- | --- | --- |
+| Magisk `bt_absvol_persist` | Magisk App 自带检查 | 模块 `module.prop` 里的 `updateJson` 指向本仓库 `update.json`；在 Magisk App 的模块页即可看到更新提示，点按后刷入新 zip |
+| LSPosed `io.github.arlilt.btabsvol` | 官方模块仓库（主） | 在 LSPosed 管理器的「模块仓库」搜索本模块包名即可安装；打 `v*` 标签时 CI 自动把 APK 同步到官方仓库，管理器内显示更新并可一键升级 |
+| LSPosed `io.github.arlilt.btabsvol` | 模块内置检查（兜底） | 模块每 6 小时读一次本仓库 `lsposed-update.json`，发现新版本发系统通知，点击跳转到 Releases 页手动下载；不联网/无网时静默跳过，不影响功能 |
+
+**维护者发布新版本时**（详见 `docs/PUBLISH_GUIDE.md`）：
+
+1. 更新 `VERSION`、`CHANGELOG.md`，推送 `v*` 标签。
+2. CI 自动构建 APK 与两个 `update*.json`：APK 挂到本仓库 Release，元数据写回 `main`，并同步到官方模块仓库。
+3. 官方仓库同步需在仓库 Secrets 配置 `XMR_TOKEN`（对 `Xposed-Modules-Repo/io.github.arlilt.btabsvol` 有写权限的 PAT）；未配置时会跳过同步，内置通知检查仍可用。
+
+**关闭内置检查**（可选）：在设备上创建空文件 `/data/local/tmp/btabsvol_no_updatecheck`，重启蓝牙进程即可。官方仓库与 Magisk 的检查不受此开关影响。
 
 ## 仓库结构
 

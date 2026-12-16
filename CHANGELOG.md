@@ -1,5 +1,19 @@
 # CHANGELOG
 
+## v1.4.5 — 2026-12-16（在线更新：Magisk + LSPosed）
+
+### Added
+
+- Magisk 模块 `module.prop` 增加 `updateJson`，指向本仓库 `update.json`；Magisk App 可检查更新。
+- LSPosed 模块新增独立入口 `UpdateCheckHook`：每 6 小时读取 `lsposed-update.json`，发现新版本发系统通知（点击跳转 Releases，手动安装）；全部 try-catch，失败静默，不影响主 hook；可通过 `/data/local/tmp/btabsvol_no_updatecheck` 关闭。
+- `build-release.yml` 新增：打 `v*` 标签时把 LSPosed APK 同步到官方模块仓库 `Xposed-Modules-Repo/io.github.arlilt.btabsvol`（tag = VersionCode-VersionName，需 Secret `XMR_TOKEN`），并写回两个 `update*.json`。
+- 新增 `lsposed-update.json`（内置检查读取）、`docs/PUBLISH_GUIDE.md` 第 10 节在线更新发布流程、README「在线更新」章节。
+
+### Changed
+
+- `build_xposed_module.py`：版本单一来源改为根目录 `VERSION`，构建时把 `versionCode`/`versionName` 写进临时 manifest，并向 APK 注入 `assets/module_version`。
+- README/CHANGELOG 版本引用更新为 v1.4.5。
+
 ## v1.4.4 — 2026-12-14（整理对外文档与版本记录）
 
 ### Changed
