@@ -162,7 +162,7 @@ git config user.name Arilt && git config user.email arlilt@users.noreply.github.
 - **备份包能否公开**：不能。它含原厂库、设备快照、LSPosed 配置库和签名私钥（`signing/btabsvol.p12`，口令见 `docs/PERSISTENCE_SOLUTION.md`），只应离线保管。
 - **Release 附件**：只放重建产物（Magisk zip、APK）也未尝不可，但二者不含个人信息；**不要**把 `backup/` 里的任何 zip 当 Release 附件。
 
-## 10. 在线更新发布流程（v1.4.5 起）
+## 10. 在线更新发布流程（v1.4.7 起）
 
 两个模块各自独立检查更新，详见 `README.md`「在线更新」一节。发版时按下面做：
 
@@ -178,13 +178,13 @@ git config user.name Arilt && git config user.email arlilt@users.noreply.github.
 
 ### 10.2 每次发版
 
-1. 更新 `VERSION`（如 `1.4.5`）、`CHANGELOG.md`，提交推送到 `main`。
-2. 打 tag 并推送：`git tag v1.4.5 && git push origin v1.4.5`。
+1. 更新 `VERSION`（如 `1.4.7`）、`CHANGELOG.md`，提交推送到 `main`。
+2. 打 tag 并推送：`git tag v1.4.7 && git push origin v1.4.7`。
 3. CI（`.github/workflows/build-release.yml`）自动完成：
-   - 构建带正确版本号（`versionCode=10405 / versionName=1.4.5`）的 LSPosed APK；
-   - APK 挂到本仓库 `v1.4.5` Release；
+   - 构建带正确版本号（`versionCode=10407 / versionName=1.4.7`）的 LSPosed APK；
+   - APK 挂到本仓库 `v1.4.7` Release；
    - 写回 `update.json` 与 `lsposed-update.json` 到 `main`；
-   - 若配置了 `XMR_TOKEN`，在官方仓库建 tag 为 `10405-1.4.5` 的 Release 并上传 APK（XMR 要求 tag = VersionCode-VersionName）。
+   - 若配置了 `XMR_TOKEN`，在官方仓库建 tag 为 `10407-1.4.7` 的 Release 并上传 APK（XMR 要求 tag = VersionCode-VersionName）。
 4. 核对：Magisk App 模块页、LSPosed 管理器模块仓库、以及真机上的内置通知检查结果一致。
 
 ### 10.3 版本一致性

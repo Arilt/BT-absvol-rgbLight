@@ -1,6 +1,6 @@
 # CHANGELOG
 
-## v1.4.5 — 2026-12-16（在线更新：Magisk + LSPosed）
+## v1.4.7 — 2026-12-16（在线更新：Magisk + LSPosed）
 
 ### Added
 
@@ -12,7 +12,7 @@
 ### Changed
 
 - `build_xposed_module.py`：版本单一来源改为根目录 `VERSION`，构建时把 `versionCode`/`versionName` 写进临时 manifest，并向 APK 注入 `assets/module_version`。
-- README/CHANGELOG 版本引用更新为 v1.4.5。
+- README/CHANGELOG 版本引用更新为 v1.4.7。
 
 ## v1.4.4 — 2026-12-14（整理对外文档与版本记录）
 

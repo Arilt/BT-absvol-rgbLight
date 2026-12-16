@@ -4,7 +4,7 @@
 
 小米 Note 3（`jason`，Android 9 / MIUI）连接蓝牙音箱播放音乐时，只要手机媒体音量不是最大，音箱的音频驱动式律动灯就会熄灭：手机没有对该音箱启用 AVRCP 绝对音量（Absolute Volume），音量只能在手机侧衰减 PCM，送到音箱的信号幅度不足以触发律动灯。本项目让 AVRCP 绝对音量真正生效：手机调音量 = 直接调音箱功放，PCM 保持满幅，律动灯常亮，同时响度可以正常调小。**不改音箱固件，也不影响音箱连接其他设备。**
 
-> 当前版本 **v1.4.5** · 许可证 [MIT](LICENSE) · 使用前请先读[免责声明](#免责声明)
+> 当前版本 **v1.4.7** · 许可证 [MIT](LICENSE) · 使用前请先读[免责声明](#免责声明)
 
 ## 方案概览
 
@@ -36,8 +36,8 @@
 | v1.4.0 | 持久化：Magisk 模块把 `0xFC1DC` 的 `b.ne` 打成 `NOP`（native 放行）+ LSPosed 模块补 Java 侧判定并每秒自愈 | 重启后自动生效；杀蓝牙进程重连自愈；`uninstall --reboot` 完全还原 |
 | v1.4.1 | 离线备份包与离线重建：把原厂库、源码快照、签名密钥、校验清单打成自包含 zip，`rebuild_offline.py` 脱离手机与网络重建两个产物 | 校验链：整包 → 包内 → 原厂库 → 补丁库 → Magisk zip；详见 `docs/INSTALL_GUIDE.md` |
 | v1.4.2–v1.4.3 | 完善发布流程与合规门禁；补齐 MIT LICENSE、对外 README 与免责声明 | — |
-| v1.4.4 | 修复 GitHub Actions 自动打包链（SDK 安装、内置编译期依赖、Linux 工具链路径）；仓库转 Public，Magisk 侧接入 `updateJson` | — |
-| v1.4.5 | LSPosed 侧接入官方模块仓库 + 内置更新检查通知；CI 打 `v*` 标签时自动构建、同步元数据与官方仓库 | 当前状态 |
+| v1.4.4–v1.4.6 | 修复 GitHub Actions 自动打包链（SDK 安装、内置编译期依赖、Linux 工具链路径、YAML 语法）；仓库转 Public，Magisk 侧接入 `updateJson` | — |
+| v1.4.7 | LSPosed 侧接入官方模块仓库 + 内置更新检查通知；CI 打 `v*` 标签时自动构建、同步元数据与官方仓库 | 当前状态 |
 
 一句话总结：**「AVRCP 被证伪」只在「只改 Java 层」的前提下成立**；native 栈的 `peer_features & 0x201` 才是真正的门，两侧同时放行后绝对音量完全可用。
 
